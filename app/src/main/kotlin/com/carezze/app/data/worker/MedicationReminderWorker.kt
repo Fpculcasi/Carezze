@@ -6,6 +6,7 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.fpculcasi.carezze.data.local.db.dao.MedicationLogDao
 import com.fpculcasi.carezze.data.local.db.dao.TherapyDao
+import com.fpculcasi.carezze.widget.WidgetRefresher
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.serialization.json.Json
@@ -74,6 +75,8 @@ class MedicationReminderWorker @AssistedInject constructor(
                 }
             }
         }
+        // Aggiorna i Widget Terapia (countdown) ad ogni ciclo del worker
+        runCatching { WidgetRefresher.refreshTherapyWidgets(applicationContext) }
         return Result.success()
     }
 

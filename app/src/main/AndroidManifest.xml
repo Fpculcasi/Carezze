@@ -44,6 +44,52 @@
             </intent-filter>
         </receiver>
 
+        <!-- Widget Glance (M8) -->
+        <activity
+            android:name=".widget.WidgetConfigActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Carezze">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <receiver
+            android:name=".widget.TherapyWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_therapy_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/therapy_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.DiaperWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_diaper_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/diaper_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.MealWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_meal_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/meal_widget_info" />
+        </receiver>
+
         <!-- Disable WorkManager default initializer — on-demand init via CarezzeApplication -->
         <provider
             android:name="androidx.startup.InitializationProvider"

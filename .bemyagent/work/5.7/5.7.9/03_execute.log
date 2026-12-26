@@ -1,0 +1,4 @@
+# EXECUTE — 5.7.9 Mockup grafici
+
+- creato `work/5.7/5.7.9/mockups/charts.html` (SVG generati da JS, dati finti deterministici, toggle tema/stile, tooltip, periodo)
+- fix dopo screenshot: seg2 illeggibile nel telefono, '11 h 60' nel sonno, griglia dosi 21 punti, clamp tooltip

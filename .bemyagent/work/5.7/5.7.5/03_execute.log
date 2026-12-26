@@ -1,0 +1,4 @@
+# EXECUTE — 5.7.5 Componenti condivisi
+
+- crea `ui/components/BrandComponents.kt` (PersonAvatar, StepIndicator, SelectableCard, BrandCard, PillButton + 2 @Preview) e stringa `step_indicator` → compile OK
+- next: usarli in 8.7.2

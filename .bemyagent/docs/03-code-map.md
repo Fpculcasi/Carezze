@@ -5,7 +5,7 @@
 - `DashboardViewModel` — `filteredPersons: StateFlow` (combine di persons + selectedPersonId + searchQuery); `recentLogs` usa `filteredPersons.flatMapLatest`
 - `ActivityLogRepositoryImpl.streamLogs(personId, from, to)` — query Firestore con range timestamp, indice composito richiesto
 - `MedicationLogRepositoryImpl.streamPendingDoses(therapyId)` — polling per countdown widget
-- `GlanceWidget.update()` — deve completare in < 500ms (limit Android widget framework)
+- `GlanceWidget.update()` — deve completare in < 500ms (limit Android widget framework); `TherapyWidget.provideGlance` legge Room + `getConfirmedLogsForTherapy` per istanza
 
 ## Test Coverage Overview
 
@@ -28,6 +28,9 @@
 
 | M7 (notifications) — task 7.7 | 8 (computeDueDoses × 8) | 0 | data/worker/MedicationReminderWorker |
 | **M7 total** | **8** | **0** | scheduling window logic |
+
+| M8 (widget) — task 8.6 | 23 (NextDoseCalculator × 13, WidgetActionHandler × 5, WidgetFormatters × 5) | 0 (nessun device) | widget/ logica pura + azioni |
+| **M8 total** | **23** | **0** | next-dose logic, action handler, formatters |
 
 > Aggiornare dopo ogni milestone. Target: ≥ 80% su domain + data layer.
 
@@ -137,6 +140,30 @@
 **UI SyncDot** — dot 8dp (tertiary=PENDING, error=ERROR, invisible=SYNCED) in `HistoryListScreen` (trailingContent) e `TherapyLogScreen` (MedicationLogCard).
 
 **Fire-and-forget:** `QuickLogViewModel.save()` + `logMedication()` + `confirmScheduledDose()` → `isSaved=true` immediato + Toast "Registrato". `TherapyViewModel.submitTherapy()` → `onDone()` immediato + Toast "Terapia salvata". `TherapyLogScreen.AddManualLogDialog` → Toast "Dose registrata".
+
+## Widget Glance (M8)
+
+`widget/` — 3 widget, config per istanza nello stato Glance `Preferences` (`WidgetKeys`: person_id/person_name/therapy_id/therapy_name + ultimo feedback). UI in stile "Brand Gradient" (`WidgetUi.kt`: `WidgetSurface` con drawable `widget_bg_brand` chiaro/scuro, header kind MAIUSC + Persona, `ActionTile` glass, `PrimaryTile` sky, `CountdownChip`; colori da `BrandColors`).
+
+| Classe | File | Funzione |
+|---|---|---|
+| `TherapyWidget` / `TherapyWidgetReceiver` | `widget/TherapyWidget.kt`, `WidgetReceivers.kt` | prossima dose + countdown + bottone "Preso" (`MarkTakenAction`); refresh via `MedicationReminderWorker` → `WidgetRefresher` (15 min) + `updatePeriodMillis` 30 min |
+| `DiaperWidget` | `widget/DiaperWidget.kt` | Pipì / Pupù / Entrambi (`LogDiaperAction`) |
+| `MealWidget` | `widget/MealWidget.kt` | Seno / Formula / Solido (`LogMealAction`, senza quantità) |
+| `WidgetConfigActivity` | `widget/WidgetConfigActivity.kt` | `APPWIDGET_CONFIGURE` + `reconfigurable`: config a 2 passi (Persona → Terapia; 1 solo passo per Pannolino/Pasto) con `StepIndicator`/`SelectableCard`/`PillButton`, avatar col colore `PersonColorStore`; RESULT_CANCELED → widget non aggiunto |
+| `WidgetEntryPoint` | `widget/WidgetEntryPoint.kt` | `@EntryPoint` Hilt → `WidgetDataSource`, `WidgetActionHandler` |
+| `WidgetDataSource` | `widget/WidgetDataSource.kt` | `persons()`, `activeTherapies(personId)`, `nextDose(...)` (Room-first, timeout 5s sulle fetch) |
+| `WidgetActionHandler` | `widget/WidgetActionHandler.kt` | `logDiaper/logMeal/markTaken` via `LogActivityUseCase`/`LogMedicationUseCase`; failure se nessun utente |
+| `NextDoseCalculator` | `widget/NextDoseCalculator.kt` | puro (testato): prima dose non confermata oggi (in ritardo fino a 2h) o domani; tolleranza match 60s; rispetta `Fixed` duration |
+| `WidgetStateStore` / `WidgetConfig` / `WidgetKind` | `widget/WidgetConfig.kt` | lettura/scrittura stato per istanza; `WidgetKind.fromReceiver` per riconoscere il provider |
+| `WidgetFormatters` | `widget/WidgetFormatters.kt` | `durationLabel`, `timeLabel` |
+| `MedicationLogDao.getConfirmedLogsForTherapy` | `data/local/db/dao/` | log TAKEN/SKIPPED di una terapia in una finestra (per `nextDose`) |
+
+Risorse: `res/xml/{therapy,diaper,meal}_widget_info.xml`, stringhe `widget_*` (solo IT; EN in M9). Manifest: 3 `receiver` + `WidgetConfigActivity`.
+
+## Design system "Brand Gradient" (M5.7.4/5.7.5)
+
+Riferimento visivo: `work/8/8.7/mockups/index.html`. Token in `ui/theme/BrandTokens.kt` (`BrandColors`, `BrandShapes`, `BrandType`, `brandGradient(dark)`/`rememberBrandGradient()`); il gradient widget è duplicato in `res/drawable{,-night}/widget_bg_brand.xml` (tenere allineati). Componenti in `ui/components/BrandComponents.kt`: `PersonAvatar`, `StepIndicator`, `SelectableCard`, `BrandCard`, `PillButton` (con `@Preview`). Usati da `WidgetConfigActivity`; da estendere a 5.7.6–5.7.8.
 
 ## Palette Persone
 

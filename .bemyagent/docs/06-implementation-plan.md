@@ -235,16 +235,30 @@ card and feed view. History shows 30 days in list or calendar mode.
 ---
 
 ## Milestone 5.7 — Branding: Tema Allineato al Logo
-**Goal**: Il tema Compose riflette l'identità visiva del logo (navy, gradiente blu-viola); `dynamicColor` disabilitato per coerenza su tutti i dispositivi | **Status**: todo
+**Goal**: Il tema Compose riflette l'identità visiva del logo (navy, gradiente blu-viola); `dynamicColor` disabilitato per coerenza su tutti i dispositivi; l'intera UI adotta il design system "Brand Gradient" scelto in 8.7 (mockup: `work/8/8.7/mockups/index.html`, stile B + stepper Config 1) ; i dati registrati (peso, temperatura, pannolini, pasti, sonno, aderenza) sono visualizzati in grafici coerenti col design system (mockup: `work/5.7/5.7.9/mockups/charts.html`) | **Status**: todo (5.7.4–5.7.5 anticipati: prerequisiti di 8.7)
 
 | Task | Descrizione | Status |
 |---|---|---|
 | 5.7.0 | Ridisegna il logo PNG in SVG, sia foreground che background con i rispettivi gradienti | todo |
 | 5.7.1 | Estrai palette M3 dal logo: primary navy `~ #1B2763` (` #141c4d`), secondary blue-cyan `~ #40C8F5` (` #3aaee7`), tertiary violet `~ #B868E8` (` #a456e0`) → genera token M3 completi (container, on*, surface) | todo |
 | 5.7.2 | `Color.kt`: sostituisci token default Material3 purple con palette logo; `Theme.kt`: imposta `dynamicColor = false` | todo |
-| 5.7.3 | Verifica visiva: bottom nav, card, FAB, dialog, QuickLog sheet — nessun colore fuori palette | todo |
+| 5.7.3 | Verifica visiva: bottom nav, card, FAB, dialog, QuickLog sheet — nessun colore fuori palette (eseguire per ultimo, dopo 5.7.8 e 5.7.14) | todo |
+| 5.7.4 | Design tokens "Brand Gradient" in `ui/theme/` (single source, letti anche da `widget/WidgetUi.kt`): `BrandGradient` 135° (chiaro `#141c4d→#324788`, scuro `#0a0e2c→#1f2d66`), accento sky `#3AAEE7`, "glass" = bianco @13%, errore corallo (`#FF8A8A` / `#FFB4AC` su gradient), shape (card 28dp, tile 18–20dp, bottoni/pill full), type (kind-label 10sp MAIUSC +1.3sp, titolo 17sp bold, headline 22sp ExtraBold). Prerequisito di 8.7 | done (compila, lint pulito; drawable gradient verificato su device in 8.7.1) |
+| 5.7.5 | Componenti condivisi Compose: `StepIndicator` ("PASSO X DI Y" + barra a segmenti sky), `SelectableCard` (radio/✓, bordo+fondo sky se selezionata), `PersonAvatar` (cerchio `personColor` + iniziale), `BrandCard` (gradient + header kind/titolo). Prerequisito di 8.7 | done (compila, lint pulito, @Preview) |
+| 5.7.6 | Applica design system alle schermate principali: Home/Dashboard (card Persona con `PersonAvatar`, header `BrandCard`), PersonList/Detail, Settings, Auth/Welcome | todo |
+| 5.7.7 | Wizard `AddTherapyScreen`/`EditTherapyScreen` (2-step): adotta `StepIndicator` + `SelectableCard`/CTA pill a fondo schermata, stesso pattern della config widget; `QuickLogSheet`: azioni come tile "glass"/tonal, CTA primaria sky | todo |
+| 5.7.8 | Passata tema scuro su tutte le schermate toccate (surface, contrasto testo su gradient, error) | todo |
+| 5.7.9 | Mockup grafici dati (`work/5.7/5.7.9/mockups/charts.html`): card A/B + tile C con sparkline, galleria (peso, temperatura con bande febbre, pannolini e pasti a barre impilate, sonno a timeline, aderenza terapia), schermata «Andamento» in 2 layout | done — **scelto: card B (Brand Gradient) + Layout 1 (tab metriche)** |
+| 5.7.10 | Libreria grafici: decidere Canvas Compose custom vs libreria Compose (es. Vico); se nuova dipendenza aggiornare `04-tech-stack.md` PRIMA. Aggiungere a `BrandTokens` colori serie (s1 sky, s2 ambra, s3 viola) e bande febbre | todo |
+| 5.7.11 | Domain: Use Case di aggregazione per Persona e periodo (serie peso e temperatura, conteggi pannolini/pasti per giorno, ore di sonno per giorno da `SleepStart`/`SleepEnd`, aderenza da `MedicationLog`); puri, test JVM; unità (kg/lb, °C/°F) coerenti con le impostazioni dove disponibili | todo |
+| 5.7.12 | Componenti in `ui/components/charts/`: `LineChart` (area, selezione/tooltip, bande), `StackedBarChart` + legenda, `SleepTimeline`, `AdherenceDots`, `Sparkline`, selettore periodo; stile B (gradient, linea bianca, controllo "glass"); `@Preview`; `contentDescription` per accessibilità | todo |
+| 5.7.13 | Schermata «Andamento» per Persona (Layout 1): tab metriche (Peso, Temp., Pannolini, Pasti, Sonno, Terapia), periodo, statistiche, lista letture; ViewModel + test; entry point da PersonDetail e Dashboard | todo |
+| 5.7.14 | Dashboard: tile compatti con sparkline (ultimo valore + trend) che aprono «Andamento» | todo (tile C confermati) |
 
 **Note:**
+- Riferimento design: `work/8/8.7/mockups/index.html` (HTML aperto nel browser; toggle chiaro/scuro). Valori colore/shape di 5.7.4 derivano da lì; in caso di conflitto con `Color.kt` prevale il logo (5.7.1)
+- Vincoli Glance (widget): niente ombre/blur; sfumature via drawable XML, alpha via `ColorProvider`; `cornerRadius` effettivo da Android 12
+- Grafici: ordine 5.7.10 → 5.7.11 → 5.7.12 → 5.7.13/5.7.14 (5.7.9 serve solo per scegliere lo stile). Altezza (`ActivityLog.Weight.height`, opzionale) = possibile serie secondaria; curve percentili OMS fuori scope (tabelle non presenti nel repo)
 - Colori logo (da `ic_launcher.webp` xxxhdpi): sfondo **navy** `~#1B2763`, cuore **gradiente** `~#40C8F5 → #B868E8`, testo bianco
 - Dark scheme: primary → versione chiara del navy (`~#8BB4FF`), secondary/tertiary chiariti proporzionalmente
 - M9.5 ("colori pastello nel tema") rimpiazzato da questa milestone — aggiornare M9.5 a "verifica accessibilità contrasto + touch target" quando M5.7 è done
@@ -300,16 +314,19 @@ confirmation dismisses the alert on all devices in real-time.
 ---
 
 ## Milestone 8 — Widget Android
-**Goal**: 3 widget Glance operativi sulla home screen del telefono | **Status**: next
+**Goal**: 3 widget Glance operativi sulla home screen del telefono | **Status**: done (smoke test manuale su device pendente)
 
 | Task | Descrizione | Status |
 |---|---|---|
-| 8.1 | Setup Glance + configurazione AppWidget provider | todo |
-| 8.2 | Widget Terapia: countdown prossima dose + bottone "Preso" per farmaco | todo |
-| 8.3 | Widget Pannolino: bottoni rapidi (pipì / pupù / entrambi) per Persona | todo |
-| 8.4 | Widget Pasto: bottone rapido con selezione tipo (seno/formula/solido) | todo |
-| 8.5 | Widget configurazione: scelta Persona/Terapia al pinning | todo |
-| 8.6 | Test: Glance widget actions (integration) | todo |
+| 8.1 | Setup Glance + configurazione AppWidget provider | done |
+| 8.2 | Widget Terapia: countdown prossima dose + bottone "Preso" per farmaco | done |
+| 8.3 | Widget Pannolino: bottoni rapidi (pipì / pupù / entrambi) per Persona | done |
+| 8.4 | Widget Pasto: bottone rapido con selezione tipo (seno/formula/solido) | done |
+| 8.5 | Widget configurazione: scelta Persona/Terapia al pinning | done |
+| 8.6 | Test: Glance widget actions (integration) | done (unit JVM; androidTest non eseguiti: nessun device) |
+| 8.7 | Restyle UI widget + configurazione — **scelto: Widget B "Brand Gradient", Config 1 "Due passi a liste"** (mockup `work/8/8.7/mockups/index.html`); dipende da 5.7.4–5.7.5 | done (vedi 8.7.1/8.7.2) |
+| 8.7.1 | 3 widget in stile B: sfondo gradient (drawable), header kind MAIUSC + Persona, tile "glass", azione primaria sky («Preso»), chip countdown (corallo se in ritardo), stato non configurato | done (verificato su device: gradient, tile, header, feedback; non provati: riga dose/«Preso», stato non configurato, tema chiaro) |
+| 8.7.2 | `WidgetConfigActivity` a 2 passi (Persona → Terapia; solo passo Persona per Pannolino/Pasto, CTA «Aggiungi widget») con `StepIndicator`/`SelectableCard` | done (verificato su device: passo Persona + conferma; non provati: passo Terapia, ✕, tema chiaro) |
 
 **Git commit message (proposta):**
 ```

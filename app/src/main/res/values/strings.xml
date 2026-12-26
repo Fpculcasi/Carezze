@@ -1,3 +1,46 @@
 <resources>
     <string name="app_name">Carezze</string>
+
+    <!-- Design system (M5.7) -->
+    <string name="step_indicator">Passo %1$d di %2$d</string>
+
+    <!-- Widget (M8) -->
+    <string name="widget_therapy_label">Terapia</string>
+    <string name="widget_diaper_label">Pannolino</string>
+    <string name="widget_meal_label">Pasto</string>
+    <string name="widget_therapy_description">Prossima dose e bottone «Preso»</string>
+    <string name="widget_diaper_description">Registra un pannolino con un tap</string>
+    <string name="widget_meal_description">Registra un pasto con un tap</string>
+    <string name="widget_configure_prompt">Tocca per configurare</string>
+    <string name="widget_taken">Preso</string>
+    <string name="widget_no_dose">Nessuna dose in programma</string>
+    <string name="widget_now">Ora</string>
+    <string name="widget_in">tra %1$s</string>
+    <string name="widget_overdue">in ritardo di %1$s</string>
+    <string name="widget_diaper_wet">Pipì</string>
+    <string name="widget_diaper_dirty">Pupù</string>
+    <string name="widget_diaper_both">Entrambi</string>
+    <string name="widget_meal_breast">Seno</string>
+    <string name="widget_meal_formula">Formula</string>
+    <string name="widget_meal_solid">Solido</string>
+    <string name="widget_logged">Registrato: %1$s</string>
+    <string name="widget_error">Errore, riprova</string>
+    <string name="widget_config_title">Configura widget</string>
+    <string name="widget_config_close">Chiudi</string>
+    <string name="widget_config_back">Indietro</string>
+    <string name="widget_config_cta_next">Avanti</string>
+    <string name="widget_config_cta_add">Aggiungi widget</string>
+    <string name="widget_config_person_title">Chi vuoi seguire?</string>
+    <string name="widget_config_person_sub_therapy">Il widget Terapia mostrerà le dosi di questa Persona.</string>
+    <string name="widget_config_person_sub_log">Il widget registrerà gli eventi di questa Persona con un tap.</string>
+    <string name="widget_config_therapy_title">Quale terapia?</string>
+    <string name="widget_config_therapy_sub">Solo le terapie attive di %1$s.</string>
+    <string name="widget_config_duration_days">%1$d giorni</string>
+    <string name="widget_config_duration_indefinite">senza scadenza</string>
+    <plurals name="widget_config_medications">
+        <item quantity="one">%1$d farmaco</item>
+        <item quantity="other">%1$d farmaci</item>
+    </plurals>
+    <string name="widget_config_no_persons">Nessuna Persona trovata. Apri Carezze e accedi.</string>
+    <string name="widget_config_no_therapies">Nessuna Terapia attiva per questa Persona.</string>
 </resources>
