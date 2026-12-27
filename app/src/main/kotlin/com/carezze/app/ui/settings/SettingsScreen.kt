@@ -1,5 +1,6 @@
 package com.fpculcasi.carezze.ui.settings
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -7,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.TextButton
@@ -14,8 +17,12 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -32,6 +39,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fpculcasi.carezze.BuildConfig
 import com.fpculcasi.carezze.domain.model.Language
 import com.fpculcasi.carezze.domain.model.TemperatureUnit
+import com.fpculcasi.carezze.domain.model.ThemeMode
+import com.fpculcasi.carezze.ui.theme.BrandShapes
 import com.fpculcasi.carezze.ui.theme.CarezzeTheme
 
 @Composable
@@ -40,8 +49,11 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val user by viewModel.settingsState.collectAsStateWithLifecycle()
+    val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
 
     SettingsContent(
+        themeMode = themeMode,
+        onThemeModeChange = viewModel::setThemeMode,
         language = user?.language ?: Language.IT,
         temperatureUnit = user?.temperatureUnit ?: TemperatureUnit.C,
         quietHoursStart = user?.quietHoursStart ?: "22:00",
@@ -57,6 +69,8 @@ fun SettingsScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SettingsContent(
+    themeMode: ThemeMode,
+    onThemeModeChange: (ThemeMode) -> Unit,
     language: Language,
     temperatureUnit: TemperatureUnit,
     quietHoursStart: String,
@@ -81,43 +95,49 @@ internal fun SettingsContent(
         ) {
             Spacer(modifier = Modifier.height(16.dp))
 
-            SettingDropdown(
-                label = "Lingua",
-                options = Language.entries.map { it.name },
-                selected = language.name,
-                onSelected = { onLanguageChange(Language.valueOf(it)) },
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            SettingDropdown(
-                label = "Unità temperatura",
-                options = TemperatureUnit.entries.map { it.name },
-                selected = temperatureUnit.name,
-                onSelected = { onTemperatureUnitChange(TemperatureUnit.valueOf(it)) },
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Row(
+            Card(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
+                shape = BrandShapes.Card,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
             ) {
-                SettingDropdown(
-                    label = "Silenzio da",
-                    options = quietHourOptions(),
-                    selected = quietHoursStart,
-                    onSelected = onQuietHoursStartChange,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(modifier = Modifier.padding(horizontal = 8.dp), text = "—")
-                SettingDropdown(
-                    label = "a",
-                    options = quietHourOptions(),
-                    selected = quietHoursEnd,
-                    onSelected = onQuietHoursEndChange,
-                    modifier = Modifier.weight(1f),
-                )
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    ThemeModeSelector(selected = themeMode, onSelected = onThemeModeChange)
+
+                    SettingDropdown(
+                        label = "Lingua",
+                        options = Language.entries.map { it.name },
+                        selected = language.name,
+                        onSelected = { onLanguageChange(Language.valueOf(it)) },
+                    )
+
+                    SettingDropdown(
+                        label = "Unità temperatura",
+                        options = TemperatureUnit.entries.map { it.name },
+                        selected = temperatureUnit.name,
+                        onSelected = { onTemperatureUnitChange(TemperatureUnit.valueOf(it)) },
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        SettingDropdown(
+                            label = "Silenzio da",
+                            options = quietHourOptions(),
+                            selected = quietHoursStart,
+                            onSelected = onQuietHoursStartChange,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Text(modifier = Modifier.padding(horizontal = 8.dp), text = "—")
+                        SettingDropdown(
+                            label = "a",
+                            options = quietHourOptions(),
+                            selected = quietHoursEnd,
+                            onSelected = onQuietHoursEndChange,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.weight(1f))
@@ -185,6 +205,34 @@ private fun SettingDropdown(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ThemeModeSelector(
+    selected: ThemeMode,
+    onSelected: (ThemeMode) -> Unit,
+) {
+    val options =
+        listOf(
+            ThemeMode.SYSTEM to "Sistema",
+            ThemeMode.LIGHT to "Chiaro",
+            ThemeMode.DARK to "Scuro",
+        )
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Tema", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+            options.forEachIndexed { index, (mode, label) ->
+                SegmentedButton(
+                    selected = mode == selected,
+                    onClick = { onSelected(mode) },
+                    shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
+                ) {
+                    Text(label)
+                }
+            }
+        }
+    }
+}
+
 private fun quietHourOptions(): List<String> =
     (0..23).flatMap { h ->
         listOf("${"$h".padStart(2, '0')}:00", "${"$h".padStart(2, '0')}:30")
@@ -195,6 +243,8 @@ private fun quietHourOptions(): List<String> =
 private fun SettingsContentPreview() {
     CarezzeTheme {
         SettingsContent(
+            themeMode = ThemeMode.SYSTEM,
+            onThemeModeChange = {},
             language = Language.IT,
             temperatureUnit = TemperatureUnit.C,
             quietHoursStart = "22:00",

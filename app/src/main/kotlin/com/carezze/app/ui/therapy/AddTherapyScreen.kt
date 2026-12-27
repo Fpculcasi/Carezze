@@ -1,6 +1,7 @@
 package com.fpculcasi.carezze.ui.therapy
 
 import android.widget.Toast
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,13 +17,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -34,12 +32,16 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.fpculcasi.carezze.R
+import com.fpculcasi.carezze.ui.components.PillButton
+import com.fpculcasi.carezze.ui.components.StepIndicator
+import com.fpculcasi.carezze.ui.theme.BrandShapes
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -81,10 +83,7 @@ fun AddTherapyScreen(
                     .padding(padding)
                     .padding(horizontal = 16.dp),
         ) {
-            LinearProgressIndicator(
-                progress = { form.step / 2f },
-                modifier = Modifier.fillMaxWidth(),
-            )
+            StepIndicator(step = form.step, total = 2)
             Spacer(Modifier.height(16.dp))
 
             when (form.step) {
@@ -144,13 +143,11 @@ private fun StepOneContent(
 
         Spacer(Modifier.height(16.dp))
 
-        Button(
+        PillButton(
+            text = "Avanti",
             onClick = viewModel::nextStep,
-            modifier = Modifier.fillMaxWidth(),
             enabled = form.therapyName.isNotBlank(),
-        ) {
-            Text("Avanti")
-        }
+        )
     }
 }
 
@@ -175,7 +172,6 @@ private fun StepTwoContent(
                 onUpdate = viewModel::updateMedication,
                 onDelete = { viewModel.removeMedication(med.id) },
             )
-            if (index < form.medications.lastIndex) HorizontalDivider()
         }
 
         TextButton(
@@ -189,13 +185,11 @@ private fun StepTwoContent(
 
         Spacer(Modifier.height(16.dp))
 
-        Button(
+        PillButton(
+            text = "Crea terapia",
             onClick = { viewModel.submitTherapy(personId, onDone) },
-            modifier = Modifier.fillMaxWidth(),
             enabled = form.medications.any { it.name.isNotBlank() },
-        ) {
-            Text("Crea terapia")
-        }
+        )
     }
 }
 
@@ -206,7 +200,15 @@ private fun MedicationFormItem(
     onUpdate: (MedicationFormState) -> Unit,
     onDelete: () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(BrandShapes.Tile)
+                .background(MaterialTheme.colorScheme.surfaceContainer)
+                .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,

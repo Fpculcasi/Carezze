@@ -1,25 +1,51 @@
 package com.fpculcasi.carezze
 
+import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import com.fpculcasi.carezze.data.local.ThemePreferenceStore
 import com.fpculcasi.carezze.data.service.EXTRA_PERSON_ID
 import com.fpculcasi.carezze.data.service.EXTRA_ROUTE_TYPE
 import com.fpculcasi.carezze.data.service.EXTRA_THERAPY_ID
+import com.fpculcasi.carezze.domain.model.ThemeMode
 import com.fpculcasi.carezze.ui.navigation.AppNavigation
 import com.fpculcasi.carezze.ui.theme.CarezzeTheme
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    @Inject
+    lateinit var themePreferenceStore: ThemePreferenceStore
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         handleNotificationIntent()
         setContent {
-            CarezzeTheme {
+            val themeMode by themePreferenceStore.observeThemeMode().collectAsState(initial = ThemeMode.SYSTEM)
+            val systemDark = isSystemInDarkTheme()
+            val darkTheme =
+                when (themeMode) {
+                    ThemeMode.SYSTEM -> systemDark
+                    ThemeMode.LIGHT -> false
+                    ThemeMode.DARK -> true
+                }
+            // Le icone delle barre di sistema devono seguire il tema scelto, non quello di sistema.
+            DisposableEffect(darkTheme) {
+                val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { darkTheme }
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+                onDispose {}
+            }
+            CarezzeTheme(darkTheme = darkTheme) {
                 AppNavigation()
             }
         }

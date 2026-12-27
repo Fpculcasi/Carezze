@@ -1,0 +1,7 @@
+# EXECUTE 5.7.12 (+5.7.13, 5.7.14)
+- stats: `sleepIntervals` interna + `SleepSegments.perDay` → next: componenti
+- charts/*.kt (palette, line, bars, timeline, dots, sparkline, selector, card) → next: builder
+- trend/*.kt builder+tiles+VM+screen; nav `Trend`; PersonDetail riga; Dashboard tile → `compileDebugKotlin` OK → next: test
+- test: TrendBuilderTest(8) TrendTilesTest(4) SleepSegmentsTest(3) TrendViewModelTest(2); tutta la suite 178 test 0 fail → next: lint
+- ktlintFormat sicuro (backup/restore) su file nuovi; detekt: LongMethod temperature/sleep → estratti helper; Suppress su LongParameterList/MatchingDeclarationName/preview → next: device
+- device (RZCT41NV8RZ): tile Home, Andamento Peso/Pannolini/Sonno, dark; selettore Tema + persistenza. Fix: selettore periodo nascosto nello stato vuoto; tooltip iniziale barre su ultimo giorno con eventi → reinstall OK

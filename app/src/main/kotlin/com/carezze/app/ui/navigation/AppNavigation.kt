@@ -51,6 +51,7 @@ import com.fpculcasi.carezze.ui.therapy.AddTherapyScreen
 import com.fpculcasi.carezze.ui.therapy.EditTherapyScreen
 import com.fpculcasi.carezze.ui.therapy.TherapyDetailScreen
 import com.fpculcasi.carezze.ui.therapy.TherapyLogScreen
+import com.fpculcasi.carezze.ui.trend.TrendScreen
 import kotlinx.serialization.Serializable
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -94,6 +95,9 @@ import kotlinx.serialization.Serializable
 @Serializable data class HistoryList(val personId: String)
 
 @Serializable data class HistoryCalendar(val personId: String)
+
+/** Schermata «Andamento»; [metric] = nome di `TrendMetric` da mostrare all'apertura (default Peso). */
+@Serializable data class Trend(val personId: String, val metric: String? = null)
 
 @Serializable data class GenerateInvitation(val personId: String, val personName: String)
 
@@ -325,6 +329,9 @@ fun MainScreen(
                     onNavigateToTherapyLog = { personId, therapyId ->
                         navController.navigate(TherapyLog(personId, therapyId))
                     },
+                    onNavigateToTrend = { personId, metric ->
+                        navController.navigate(Trend(personId, metric.name))
+                    },
                 )
             }
 
@@ -371,7 +378,14 @@ fun MainScreen(
                     onNavigateToMembers = { pid ->
                         navController.navigate(Members(pid))
                     },
+                    onNavigateToTrend = { pid ->
+                        navController.navigate(Trend(pid))
+                    },
                 )
+            }
+
+            composable<Trend> {
+                TrendScreen(onNavigateBack = { navController.popBackStack() })
             }
 
             composable<GenerateInvitation> {

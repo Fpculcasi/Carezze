@@ -1,0 +1,5 @@
+# 03_execute.log — 5.7.11
+- Scritto `domain/usecase/stats/ActivityStats.kt` (ChartPeriod, SeriesPoint/Summary, DiaperDay, MealDay, SleepDay, Adherence, ActivityStats, UnitConversions) → next: test
+- Scritto `ActivityStatsTest.kt` (10 test) → `testDebugUnitTest --tests *ActivityStatsTest` OK → next: lint
+- ktlint/detekt: TooManyFunctions (17>11), righe lunghe, formato → estratti `UnitConversions` + helper top-level; `ktlintFormat` con backup/restore (solo nuovi file tenuti) → next: ricontrollo
+- `ktlintCheck detekt` filtrato ActivityStats|BrandTokens → nessuna violazione; `testDebugUnitTest` BUILD SUCCESSFUL; report XML: tests=10 failures=0

@@ -16,6 +16,7 @@ import androidx.glance.action.clickable
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.background
+import androidx.glance.color.ColorProvider
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
@@ -37,16 +38,26 @@ import androidx.glance.unit.ColorProvider
 import com.fpculcasi.carezze.MainActivity
 import com.fpculcasi.carezze.R
 import com.fpculcasi.carezze.ui.theme.BrandColors
+import com.fpculcasi.carezze.ui.theme.BrandSurfaceColors
 
 /**
- * Widget in stile "Brand Gradient" (M5.7/8.7): sfondo gradient (drawable, chiaro/scuro), testo bianco,
+ * Widget in stile "Brand Gradient" (M5.7/8.7): sfondo gradient (drawable, chiaro/scuro), testo navy/bianco,
  * tile "glass" e azione primaria sky. I colori arrivano da [BrandColors] (stessa fonte dell'app).
  */
 private fun fixed(color: Color) = ColorProvider(color)
 
-private val White = fixed(BrandColors.OnGradient)
-private val WhiteMuted = fixed(BrandColors.OnGradientMuted)
-private val SkyText = fixed(BrandColors.SkyOnGradient)
+/** Colore chiaro/scuro: Glance sceglie in base al tema di SISTEMA (non vede la preferenza dell'app). */
+private fun themed(select: (BrandSurfaceColors) -> Color) =
+    ColorProvider(day = select(BrandColors.surface(dark = false)), night = select(BrandColors.surface(dark = true)))
+
+private val White = themed { it.onSurface }
+private val WhiteMuted = themed { it.onSurfaceMuted }
+private val SkyText = themed { it.kind }
+private val GlassFill = themed { it.glass }
+private val ChipFill = themed { it.chipBackground }
+private val ChipText = themed { it.chipText }
+private val WarningFill = themed { it.warningBackground }
+private val WarningText = themed { it.warningText }
 private val OnSky = fixed(BrandColors.OnSky)
 
 /** Contenitore: gradient arrotondato + padding. */
@@ -92,7 +103,7 @@ fun WidgetScaffold(
                 )
             }
             Box(
-                modifier = GlanceModifier.size(32.dp).background(BrandColors.Glass).cornerRadius(16.dp),
+                modifier = GlanceModifier.size(32.dp).background(GlassFill).cornerRadius(16.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(text = emoji, style = TextStyle(fontSize = 16.sp))
@@ -116,7 +127,7 @@ fun UnconfiguredContent(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Box(
-                modifier = GlanceModifier.size(36.dp).background(BrandColors.Glass).cornerRadius(18.dp),
+                modifier = GlanceModifier.size(36.dp).background(GlassFill).cornerRadius(18.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(text = "⚙️", style = TextStyle(fontSize = 16.sp))
@@ -172,7 +183,7 @@ private fun RowScope.ActionTile(tile: TileSpec) {
             GlanceModifier
                 .defaultWeight()
                 .fillMaxHeight()
-                .background(BrandColors.Glass)
+                .background(GlassFill)
                 .cornerRadius(18.dp)
                 .clickable(tile.action),
         contentAlignment = Alignment.Center,
@@ -220,7 +231,7 @@ fun CountdownChip(
     Box(
         modifier =
             GlanceModifier
-                .background(if (overdue) BrandColors.CoralChipBackground else BrandColors.SkyChipBackground)
+                .background(if (overdue) WarningFill else ChipFill)
                 .cornerRadius(12.dp)
                 .padding(horizontal = 10.dp, vertical = 2.dp),
     ) {
@@ -228,7 +239,7 @@ fun CountdownChip(
             text = text,
             style =
                 TextStyle(
-                    color = fixed(if (overdue) BrandColors.CoralChipText else BrandColors.SkyChipText),
+                    color = if (overdue) WarningText else ChipText,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                 ),
@@ -241,7 +252,7 @@ fun CountdownChip(
 object WidgetText {
     val primary = White
     val muted = WhiteMuted
-    val overdue = fixed(BrandColors.CoralChipText)
+    val overdue = WarningText
 }
 
 private fun openAppAction(context: Context): Action =

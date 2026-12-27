@@ -3,10 +3,11 @@ package com.fpculcasi.carezze.ui.components
 import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -26,6 +27,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -34,8 +37,10 @@ import androidx.compose.ui.unit.sp
 import com.fpculcasi.carezze.R
 import com.fpculcasi.carezze.ui.theme.BrandColors
 import com.fpculcasi.carezze.ui.theme.BrandShapes
+import com.fpculcasi.carezze.ui.theme.BrandTheme
 import com.fpculcasi.carezze.ui.theme.BrandType
 import com.fpculcasi.carezze.ui.theme.CarezzeTheme
+import com.fpculcasi.carezze.ui.theme.LocalDarkTheme
 import com.fpculcasi.carezze.ui.theme.PersonColorPalette
 import com.fpculcasi.carezze.ui.theme.rememberBrandGradient
 
@@ -94,7 +99,7 @@ fun SelectableCard(
     subtitle: String? = null,
     leading: @Composable () -> Unit,
 ) {
-    val dark = isSystemInDarkTheme()
+    val dark = LocalDarkTheme.current
     val muted = if (dark) BrandColors.OutlineMutedDark else BrandColors.OutlineMutedLight
     val container =
         when {
@@ -133,26 +138,83 @@ fun SelectableCard(
     }
 }
 
+/** Contenitore con sfondo gradient (card 28dp), opzionalmente cliccabile. */
+@Composable
+fun BrandSurface(
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier
+            .clip(BrandShapes.Card)
+            .background(rememberBrandGradient())
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        content = content,
+    )
+}
+
 /** Card con sfondo gradient: etichetta categoria (MAIUSCOLO, sky) + titolo, slot trailing e contenuto. */
 @Composable
 fun BrandCard(
     kind: String,
     title: String,
     modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit = {},
 ) {
-    Column(
-        modifier.clip(BrandShapes.Card).background(rememberBrandGradient()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
+    BrandSurface(modifier, onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(kind.uppercase(), color = BrandColors.SkyOnGradient, style = BrandType.KindLabel)
-                Text(title, color = BrandColors.OnGradient, style = BrandType.Title)
+                Text(kind.uppercase(), color = BrandTheme.colors.kind, style = BrandType.KindLabel)
+                Text(title, color = BrandTheme.colors.onSurface, style = BrandType.Title)
             }
             trailing?.invoke()
         }
+        content()
+    }
+}
+
+/** Chip informativo sopra il gradient (sky, oppure corallo per avvisi). */
+@Composable
+fun BrandChip(
+    text: String,
+    modifier: Modifier = Modifier,
+    warning: Boolean = false,
+) {
+    Text(
+        text = text,
+        modifier =
+            modifier
+                .clip(BrandShapes.Pill)
+                .background(if (warning) BrandTheme.colors.warningBackground else BrandTheme.colors.chipBackground)
+                .padding(horizontal = 10.dp, vertical = 4.dp),
+        color = if (warning) BrandTheme.colors.warningText else BrandTheme.colors.chipText,
+        fontSize = 12.sp,
+        fontWeight = FontWeight.Bold,
+    )
+}
+
+/** Pulsante circolare "glass" sopra il gradient. */
+@Composable
+fun GlassIconButton(
+    onClick: () -> Unit,
+    contentDescription: String,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Box(
+        modifier
+            .size(44.dp)
+            .clip(CircleShape)
+            .background(BrandTheme.colors.glass)
+            .clickable(onClickLabel = contentDescription, role = Role.Button, onClick = onClick)
+            .semantics { this.contentDescription = contentDescription },
+        contentAlignment = Alignment.Center,
+    ) {
         content()
     }
 }
@@ -165,7 +227,7 @@ fun PillButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    val dark = isSystemInDarkTheme()
+    val dark = LocalDarkTheme.current
     Button(
         onClick = onClick,
         modifier = modifier.fillMaxWidth().heightIn(min = 48.dp),
