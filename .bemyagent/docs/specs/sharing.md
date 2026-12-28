@@ -30,7 +30,7 @@ Limiti noti: serve un account con email (anonimo bloccato con messaggio); inviti
 
 - [x] AC14: un EDITOR non può modificare `members`/`memberIds`/`createdBy`/`redeemedInvitationId` di Persona né Terapia (`touchesAccess()` in `firestore.rules`); può ancora modificare i dati (nome, nickname, terapia)
 - [x] AC15: solo l'OWNER invita: rules `create` invito già richiedono OWNER del target; UI «Condividi» in `PersonDetailScreen` solo per OWNER — `Person.isOwner`, `PersonTest` (3 test)
-- [x] AC16: l'OWNER può ancora revocare (update `members`/`memberIds`) e il riscatto non cambia (`addsOnlySelfAsEditor` + `isValidRedeem` invariati) — lettura rules; **non eseguito su emulator**
+- [x] AC16: l'OWNER può ancora revocare (update `members`/`memberIds`) ma non può togliersi il ruolo (`ownerKeepsAccess()`) e il riscatto non cambia (`addsOnlySelfAsEditor` + `isValidRedeem` invariati) — lettura rules; **non eseguito su emulator**
 - [ ] AC17: scenari negativi su rules eseguiti (EDITOR che si promuove, EDITOR che aggiunge un uid) — richiede il task emulator
 
 ## Firestore Security Rules — Evoluzione per M6

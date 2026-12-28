@@ -75,7 +75,7 @@
 ### D-20 — Solo l'OWNER gestisce gli accessi (`members`/`memberIds`) e invita (6.11)
 - **Problema**: l'`update` su `persons/{id}` e `therapies/{id}` era libero per ogni membro: un EDITOR poteva riscrivere `members` (promuoversi OWNER, aggiungere chiunque, rimuovere l'OWNER). Il bottone «Condividi» era visibile anche agli EDITOR (flusso che finiva in permission denied: `create` invito già richiede OWNER).
 - **Decisione**: rules con `touchesAccess()` (`affectedKeys().hasAny(['members','memberIds','createdBy','redeemedInvitationId'])`): un membro aggiorna solo se NON tocca quei campi; chi li tocca deve essere OWNER della Persona (per le Terapie: OWNER terapia **o** OWNER persona, perché l'EDITOR che crea una terapia ne è OWNER) oppure passare dal ramo riscatto (invariato). UI: `Person.isOwner(userId)`; «Condividi» in `PersonDetailScreen` solo se OWNER (Membri era già gated).
-- **Trade-off**: l'OWNER ha controllo libero sugli accessi (può anche degradare sé stesso: nessuna regola «almeno un OWNER»); rules non eseguite in test automatici (nessun emulator nel repo) — verifica manuale/Rules Playground finché non arriva il task emulator.
+- **Trade-off**: rules non eseguite in test automatici (nessun emulator nel repo) — verifica manuale/Rules Playground finché non arriva il task emulator. `ownerKeepsAccess()`: l'OWNER può cambiare gli accessi solo se dopo l'update resta OWNER e in `memberIds` (il doc non resta senza OWNER; niente trasferimento di proprietà). Per le Terapie l'OWNER persona può rimuovere anche l'OWNER terapia (EDITOR creatore).
 
 ### D-09 — Indici Denormalizzati su users/{userId}
 - **Problema**: Firestore non supporta `JOIN`; per listare "tutte le Persone a cui ho accesso" serve un indice

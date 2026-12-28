@@ -13,5 +13,5 @@ Verdetto: **PASS_WITH_CAVEATS**
 ## Caveat
 1. **Rules non eseguite** (nessun emulator nel repo): sintassi (`Map.get(key, default)`, `hasAny`) e scenari negativi (EDITOR si promuove / aggiunge uid) solo ragionati. AC17 aperto → task emulator.
 2. Rules da deployare (`firebase deploy --only firestore:rules`).
-3. L'OWNER può degradare sé stesso (nessuna regola «almeno un OWNER»).
+3. Vincolo `ownerKeepsAccess()` aggiunto: l'OWNER non può degradare sé stesso né uscire da `memberIds` (stesso caveat 1: non eseguito su emulator).
 4. Un OWNER persona ora può modificare gli accessi delle terapie create da un EDITOR (scelta voluta; prima poteva qualsiasi membro).
