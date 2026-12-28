@@ -24,7 +24,8 @@
 
 | M6 (sharing) — task 6.1 | 8 (Generate × 2, Redeem × 2, RevokeAccess × 2, ObserveInvitations × 2) | 0 | domain/usecase/invitation |
 | M6 (sharing) — task 6.9 | 6 (generateCode × 2, validateRevokeArgs × 3, repeated uniqueness × 1) | 0 | data/repository/InvitationRepositoryImpl |
-| **M6 total** | **14** | **0** | invitation use cases + repository helpers |
+| M6 (sharing) — task 6.10 | 15 nuovi (alfabeto codice +1, Redeem use case +1, `InvitationLifecycleUseCasesTest` 5, `InvitationUiLogicTest` 8: mapping membri/inviti, formatter, errori redeem) | 0 | use case lifecycle + `ui/invitation` logica pura; suite completa 198 test verdi |
+| **M6 total** | **29** | **0** | invitation use cases + repository helpers + UI logic |
 
 | M7 (notifications) — task 7.7 | 8 (computeDueDoses × 8) | 0 | data/worker/MedicationReminderWorker |
 | **M7 total** | **8** | **0** | scheduling window logic |
@@ -58,9 +59,9 @@
 | Modifica Terapia | `ui/therapy/EditTherapyScreen.kt` ✅ | No | Wizard 2-step pre-popolato (stesso stile Add, 5.7.7); salva via `UpdateTherapyUseCase` |
 | Storico Lista | `ui/history/HistoryListScreen.kt` | No | Feed cronologico filtrato |
 | Storico Calendario | `ui/history/HistoryCalendarScreen.kt` | No | Vista mensile + dettaglio giorno |
-| Genera Invito | `ui/invitation/GenerateInvitationScreen.kt` ✅ | Sì | QR bitmap + codice testo + "Condividi" Intent |
-| Riscatta Invito | `ui/invitation/RedeemInvitationScreen.kt` ✅ | No | Input manuale 8-char; QR scanner rinviato (M6 backlog) |
-| Gestione Membri | `ui/invitation/MembersScreen.kt` ✅ | Sì | Lista membri + "Revoca" per EDITOR con dialog conferma |
+| Genera Invito | `ui/invitation/GenerateInvitationScreen.kt` ✅ | Sì | QR + codice + countdown scadenza + "Condividi"; **live** (listener su invito): appena accettato mostra nome/email/data + «Vedi membri»; «Annulla invito» (D-19) |
+| Riscatta Invito | `ui/invitation/RedeemInvitationScreen.kt` ✅ | Sì (account con email) | Input 8-char → **anteprima** («X ti invita a P», nome+email visibili) → Accetta/Rifiuta (D-19); QR scanner rinviato |
+| Gestione Membri | `ui/invitation/MembersScreen.kt` ✅ | Sì | Sezione Membri (nome, email, «accettato il…») + «Revoca»; sezione Inviti (in attesa+Annulla / accettato da X (email) / scaduto) + «Nuovo invito»; mapping puro `buildMemberItems`/`buildInviteItems`; `InvitationFormatters.kt` (`formatRemaining`, `formatDateTime`) |
 | Impostazioni | `ui/settings/SettingsScreen.kt` ✅ | No | Lingua, unità temperatura, quiet hours in card tonal (Account/notifiche: M7) |
 
 ## Use Cases (Domain)
@@ -80,8 +81,11 @@
 | `ObserveLogsUseCase` | `domain/usecase/therapy/` | `personId, therapyId` | `Flow<List<MedicationLog>>` |
 | `LogMedicationUseCase` | `domain/usecase/therapy/` | `personId, therapyId, medicationId, scheduledTime, status, userId` | `Result<MedicationLog>` |
 | `LogActivityUseCase` | `personId, ActivityLog` | Log scritto locale + Firestore |
-| `GenerateInvitationUseCase` | `type, targetId` | `Invitation` con codice 8 char |
-| `RedeemInvitationUseCase` | `code` | Aggiunge utente come Membro |
+| `GenerateInvitationUseCase` | `type, targetId` | `Invitation` con codice 8 char (id doc = codice) |
+| `GetInvitationUseCase` | `code` | anteprima, NON consuma; fallisce se inesistente/usato/scaduto |
+| `ObserveInvitationUseCase` | `code` | `Flow<Invitation?>` live (`null` = annullato) |
+| `RedeemInvitationUseCase` | `code, userId, userName, userEmail` | transaction: invito `used` + nome/email/data, utente EDITOR |
+| `CancelInvitationUseCase` | `code` | elimina un invito non usato (solo creatore) |
 | `RevokeAccessUseCase` | `targetId, userId` | Rimuove Membro + cancella suoi dati |
 | `ObservePersonsUseCase` | `userId` | `Flow<List<Person>>` real-time |
 | `ObservePersonColorUseCase` | `personId` | `Flow<Int>` indice colore locale (DataStore) |
@@ -270,7 +274,9 @@ Riferimento visivo: `work/8/8.7/mockups/index.html`. Token in `ui/theme/BrandTok
 | `weight` | `weight: Double, weightUnit: String (kg/lb), height: Double?, heightUnit: String? (cm/in), notes: String?` | — |
 | `hygiene` | `notes: String?` | — |
 
-### Schema: invitations/{inviteId}
+### Schema: invitations/{code}
+
+> ⚠️ **Il doc id È il codice** (D-19, prima id casuale + query per `code`). Le rules agganciano l'invito dal campo `redeemedInvitationId` scritto sul doc target (persona/terapia) nella stessa transaction del riscatto.
 
 | Campo | Tipo | Esempio | Owner |
 |---|---|---|---|
@@ -284,8 +290,12 @@ Riferimento visivo: `work/8/8.7/mockups/index.html`. Token in `ui/theme/BrandTok
 | `expiresAt` | `Timestamp` | createdAt + 24h | System |
 | `used` | `Boolean` | `false` | System |
 | `usedBy` | `String?` | — | System |
-| `usedAt` | `Timestamp?` | — | System |
+| `usedByName` | `String?` | `"Maria Rossi"` | System (scritto dal redeemer) |
+| `usedByEmail` | `String?` | `"maria@email.it"` | System (== `auth.token.email`, imposto dalle rules) |
+| `usedAt` | `Timestamp?` | — | System (`request.time`) |
 | `createdAt` | `Timestamp` | — | System |
+
+`persons/{id}` e `persons/{pid}/therapies/{tid}` hanno anche `redeemedInvitationId: String?` (ultimo invito riscattato; ignorato dai mapper).
 
 ## Domain Models (Kotlin)
 
@@ -430,8 +440,10 @@ data class Invitation(
     val expiresAt: Instant,
     val used: Boolean,
     val usedBy: String?,
-    val usedAt: Instant?
-)
+    val usedAt: Instant?,
+    val usedByName: String? = null,
+    val usedByEmail: String? = null
+) { fun status(now: Instant = Instant.now()): InvitationStatus }  // PENDING | ACCEPTED | EXPIRED
 enum class InvitationType { PERSON, THERAPY }
 ```
 
@@ -441,4 +453,4 @@ enum class InvitationType { PERSON, THERAPY }
 |---|---|---|
 | `persons/{pid}/activityLogs` | `timestamp DESC` | feed cronologico (tutto lo storico, 5.9) |
 | `persons/{pid}/therapies/{tid}/medicationLogs` | `scheduledTime DESC` | storico dosi |
-| `invitations` | `code ASC, expiresAt ASC` | lookup codice |
+| `invitations` | — (nessun indice composito: lookup per id=codice; lista per `createdBy ==`) | D-19 |

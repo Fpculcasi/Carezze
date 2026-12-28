@@ -12,6 +12,7 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
+import java.security.SecureRandom
 import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -41,6 +42,21 @@ class InvitationRepositoryImpl
                 awaitClose { registration.remove() }
             }
 
+        override fun observeInvitation(code: String): Flow<Invitation?> =
+            callbackFlow {
+                val registration =
+                    invitationsCollection()
+                        .document(code)
+                        .addSnapshotListener { snapshot, error ->
+                            if (error != null) {
+                                close(error)
+                                return@addSnapshotListener
+                            }
+                            trySend(snapshot?.toInvitation())
+                        }
+                awaitClose { registration.remove() }
+            }
+
         override suspend fun generateInvitation(
             type: InvitationType,
             targetId: String,
@@ -65,14 +81,17 @@ class InvitationRepositoryImpl
                         "expiresAt" to com.google.firebase.Timestamp(expiresAt.epochSecond, expiresAt.nano),
                         "used" to false,
                         "usedBy" to null,
+                        "usedByName" to null,
+                        "usedByEmail" to null,
                         "usedAt" to null,
                         "createdAt" to FieldValue.serverTimestamp(),
                     )
                 if (personId != null) data["personId"] = personId
 
-                val docRef = invitationsCollection().add(data).await()
+                // Il codice è l'id del documento (D-19): lookup diretto + rules con get()/getAfter().
+                invitationsCollection().document(code).set(data).await()
                 Invitation(
-                    id = docRef.id,
+                    id = code,
                     type = type,
                     targetId = targetId,
                     personId = personId,
@@ -87,24 +106,36 @@ class InvitationRepositoryImpl
                 )
             }
 
+        override suspend fun getInvitation(code: String): Result<Invitation> =
+            runCatching {
+                val invitation =
+                    invitationsCollection()
+                        .document(code)
+                        .get()
+                        .await()
+                        .toInvitation()
+                        ?: throw IllegalArgumentException("No invitation found for code: $code")
+                validateInvitation(invitation.used, invitation.expiresAt).getOrThrow()
+                invitation
+            }
+
+        override suspend fun cancelInvitation(code: String): Result<Unit> =
+            runCatching { invitationsCollection().document(code).delete().await() }
+
         override suspend fun redeemInvitation(
             code: String,
             userId: String,
+            userName: String,
+            userEmail: String,
         ): Result<Invitation> =
             runCatching {
-                val query =
-                    invitationsCollection()
-                        .whereEqualTo("code", code)
-                        .limit(1)
-                        .get()
-                        .await()
-                val invRef =
-                    query.documents.firstOrNull()?.reference
-                        ?: throw IllegalArgumentException("No invitation found for code: $code")
+                val invRef = invitationsCollection().document(code)
 
                 firestore
                     .runTransaction { transaction ->
                         val snapshot = transaction.get(invRef)
+                        require(snapshot.exists()) { "No invitation found for code: $code" }
+                        check(snapshot.getString("createdBy") != userId) { "Cannot redeem your own invitation" }
 
                         val used = snapshot.getBoolean("used") ?: false
                         val expiresAt =
@@ -127,13 +158,22 @@ class InvitationRepositoryImpl
                             mapOf(
                                 "used" to true,
                                 "usedBy" to userId,
+                                "usedByName" to userName,
+                                "usedByEmail" to userEmail,
                                 "usedAt" to FieldValue.serverTimestamp(),
                             ),
                         )
 
-                        addMemberToTarget(transaction, type, targetId, personId, userId)
+                        addMemberToTarget(transaction, type, targetId, personId, userId, code)
 
-                        snapshot.toInvitation() ?: error("Failed to parse invitation")
+                        (snapshot.toInvitation() ?: error("Failed to parse invitation"))
+                            .copy(
+                                used = true,
+                                usedBy = userId,
+                                usedByName = userName,
+                                usedByEmail = userEmail,
+                                usedAt = Instant.now(),
+                            )
                     }.await()
             }
 
@@ -158,7 +198,9 @@ class InvitationRepositoryImpl
             targetId: String,
             personId: String?,
             userId: String,
+            inviteCode: String,
         ) {
+            // `redeemedInvitationId` permette alle rules di agganciare l'invito consumato (D-19).
             when (type) {
                 InvitationType.PERSON -> {
                     val personRef = firestore.collection("persons").document(targetId)
@@ -167,6 +209,7 @@ class InvitationRepositoryImpl
                         mapOf(
                             "memberIds" to FieldValue.arrayUnion(userId),
                             "members.$userId" to "EDITOR",
+                            "redeemedInvitationId" to inviteCode,
                         ),
                     )
                 }
@@ -183,6 +226,7 @@ class InvitationRepositoryImpl
                         mapOf(
                             "memberIds" to FieldValue.arrayUnion(userId),
                             "members.$userId" to "EDITOR",
+                            "redeemedInvitationId" to inviteCode,
                         ),
                     )
                 }
@@ -269,13 +313,18 @@ class InvitationRepositoryImpl
                     getTimestamp("usedAt")?.let {
                         Instant.ofEpochSecond(it.seconds, it.nanoseconds.toLong())
                     },
+                usedByName = getString("usedByName"),
+                usedByEmail = getString("usedByEmail"),
             )
         }
 
         companion object {
-            private val CODE_CHARS = (('A'..'Z') + ('0'..'9')).toList()
+            /** Alfabeto senza caratteri ambigui (0/O, 1/I/L) per codici dettati a voce o digitati. */
+            internal const val CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+            private val secureRandom = SecureRandom()
 
-            internal fun generateCode(): String = (1..8).map { CODE_CHARS.random() }.joinToString("")
+            internal fun generateCode(): String =
+                (1..8).map { CODE_ALPHABET[secureRandom.nextInt(CODE_ALPHABET.length)] }.joinToString("")
 
             internal fun validateRevokeArgs(
                 type: InvitationType,

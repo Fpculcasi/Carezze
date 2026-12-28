@@ -13,9 +13,16 @@ class InvitationRepositoryImplGenerateTest {
     }
 
     @Test
-    fun `generateCode uses only uppercase letters and digits`() {
-        val code = InvitationRepositoryImpl.generateCode()
-        assertTrue(code.all { it.isUpperCase() || it.isDigit() })
+    fun `generateCode uses only the unambiguous alphabet`() {
+        repeat(200) {
+            val code = InvitationRepositoryImpl.generateCode()
+            assertTrue(code.all { it in InvitationRepositoryImpl.CODE_ALPHABET })
+        }
+    }
+
+    @Test
+    fun `alphabet has no ambiguous characters`() {
+        assertTrue(InvitationRepositoryImpl.CODE_ALPHABET.none { it in "0O1IL" })
     }
 
     @RepeatedTest(20)

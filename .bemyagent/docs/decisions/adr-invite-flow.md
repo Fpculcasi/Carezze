@@ -25,6 +25,8 @@ La transaction `redeemInvitation` eseguita nel client:
    - `persons/{id}` o `therapies/{id}`: `memberIds` arrayUnion, `members.{uid}="EDITOR"`
 4. Le Security Rules bloccano write non autorizzate come secondo livello di difesa
 
+> **Aggiornamento 6.10 (D-19)** — il passo 1 usa il codice come doc id (`get`, niente query); il passo 3 aggiunge `usedByName`/`usedByEmail`/`usedAt` sull'invito e `redeemedInvitationId` sul target. Le Security Rules (secondo livello) ora ammettono l'update del target a un non-membro solo se aggiunge sé stesso come EDITOR e l'invito passa a `used=true` nella stessa transaction (`getAfter`). Il bug «permission denied» nasceva dal fatto che le rules non prevedevano questo caso.
+
 `revokeAccess` è analogamente client-side: transaction Firestore per rimuovere il membro + batch delete dei log.
 
 ## Consequences

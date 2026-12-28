@@ -1,0 +1,9 @@
+2026-12-28 | 6.10 EXECUTE
+- mockups/index.html (HTML replica UI) → utente sceglie 1A · 2B · 3B · 4 sì + email redeemer → next: rules
+- firestore.rules: isValidRedeem/addsOnlySelfAsEditor + ramo redeem su persons/therapies; invitations get/list/create/update/delete → next: modello+repo
+- Invitation(+usedByName, usedByEmail, status()); InvitationRepository/Impl: id=codice, SecureRandom+alfabeto 31 simboli, getInvitation, observeInvitation, cancelInvitation, redeem(+name,+email, `redeemedInvitationId`) → next: use case, VM, screen
+- UseCase Get/Observe/Cancel + Redeem(firma); VM Generate(live)/Redeem(lookup→confirm)/Members(buildMemberItems/buildInviteItems); Screen Generate/Redeem/Members; AppNavigation (onNavigateToMembers/onNavigateToInvite) → next: test
+- `./gradlew :app:testDebugUnitTest --tests "*nvitation*"` → compila main+test, tutti verdi
+- `./gradlew ktlintCheck` → FAIL su InvitationUiLogicTest (wrapping) → `ktlintFormat` → git status: solo file di task modificati → next: docs
+- `./gradlew :app:testDebugUnitTest ktlintCheck detekt` → detekt FAIL (UseRequire/UseCheckOrError in InvitationRepositoryImpl) [obstacle 1/2] → require()/check() → next: rerun
+- rerun → exit 0; 198 test, 0 fail, 0 error → next: docs (03/05/spec/plan/ADR/overview) e VERIFY

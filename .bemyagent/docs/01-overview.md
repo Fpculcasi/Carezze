@@ -16,7 +16,7 @@ Carezze è un'app mobile Android (Kotlin + Jetpack Compose) per il tracciamento 
 | **Log di Attività** | Una registrazione timestampata di un evento per una Persona (pasto, pannolino, sonno, temperatura, peso, igiene) |
 | **Log di Farmaco** | Una registrazione della somministrazione (o skip) di un Farmaco in un Orario Schedulato |
 | **Membro** | Un Utente che ha accesso a una Persona o a una Terapia specifica |
-| **Invito** | Un codice/QR monouso con scadenza (default 24h) per autorizzare un altro Utente ad accedere a una Persona o Terapia |
+| **Invito** | Un codice/QR monouso con scadenza (default 24h) per autorizzare un altro Utente ad accedere a una Persona o Terapia; annullabile se non usato; registra chi (nome+email) e quando lo ha accettato |
 | **Accesso Persona** | Permette di vedere e registrare tutti i Log di Attività e le Terapie di una Persona |
 | **Accesso Terapia** | Permette di vedere e registrare i Log di Farmaco di una specifica Terapia, senza accesso agli altri dati della Persona |
 | **Dashboard** | Schermata principale: vista card per Persona o feed cronologico di tutti gli eventi |

@@ -11,11 +11,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -102,7 +104,7 @@ fun RedeemInvitationScreen(
                                     keyboardType = KeyboardType.Ascii,
                                     imeAction = ImeAction.Done,
                                 ),
-                            keyboardActions = KeyboardActions(onDone = { viewModel.redeem(code) }),
+                            keyboardActions = KeyboardActions(onDone = { viewModel.lookup(code) }),
                             isError = state is RedeemInvitationUiState.Error,
                             supportingText =
                                 if (state is RedeemInvitationUiState.Error) {
@@ -113,16 +115,62 @@ fun RedeemInvitationScreen(
                             modifier = Modifier.fillMaxWidth(),
                         )
                         Button(
-                            onClick = { viewModel.redeem(code) },
+                            onClick = { viewModel.lookup(code) },
                             enabled = code.length == 8,
                             modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Text("Riscatta")
+                            Text("Continua")
                         }
                     }
                 }
 
                 is RedeemInvitationUiState.Loading -> CircularProgressIndicator()
+
+                is RedeemInvitationUiState.Preview -> {
+                    val inv = state.invitation
+                    val remaining = formatRemaining(inv.expiresAt)
+                    Column(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        Text(
+                            text = "${inv.createdByName.ifBlank { "Un caregiver" }} ti invita a collaborare su",
+                            style = MaterialTheme.typography.bodyMedium,
+                            textAlign = TextAlign.Center,
+                        )
+                        Card(modifier = Modifier.fillMaxWidth()) {
+                            Text(
+                                text = inv.targetName,
+                                style = MaterialTheme.typography.headlineSmall,
+                                textAlign = TextAlign.Center,
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 24.dp),
+                            )
+                        }
+                        Text(
+                            text =
+                                "Potrai vedere e registrare attività, terapie e dosi.\n" +
+                                    "Il tuo nome (${state.userName}) e la tua email (${state.userEmail}) " +
+                                    "saranno visibili a chi ti ha invitato." +
+                                    (remaining?.let { "\nInvito valido ancora $it." } ?: ""),
+                            style = MaterialTheme.typography.bodySmall,
+                            textAlign = TextAlign.Center,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Button(onClick = viewModel::confirm, modifier = Modifier.fillMaxWidth()) {
+                            Text("Accetta")
+                        }
+                        OutlinedButton(onClick = viewModel::reset, modifier = Modifier.fillMaxWidth()) {
+                            Text("Rifiuta")
+                        }
+                    }
+                }
 
                 is RedeemInvitationUiState.Success -> {
                     Column(

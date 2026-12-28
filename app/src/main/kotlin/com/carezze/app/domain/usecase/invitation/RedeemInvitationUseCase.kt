@@ -9,8 +9,11 @@ class RedeemInvitationUseCase
     constructor(
         private val invitationRepository: InvitationRepository,
     ) {
+        /** [userName]/[userEmail] vengono scritti sull'invito: il creatore vede chi ha accettato. */
         suspend operator fun invoke(
             code: String,
             userId: String,
-        ): Result<Invitation> = invitationRepository.redeemInvitation(code, userId)
+            userName: String,
+            userEmail: String,
+        ): Result<Invitation> = invitationRepository.redeemInvitation(code, userId, userName, userEmail)
     }

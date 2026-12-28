@@ -412,15 +412,28 @@ fun MainScreen(
             }
 
             composable<GenerateInvitation> {
-                GenerateInvitationScreen(onNavigateBack = { navController.popBackStack() })
+                GenerateInvitationScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    onNavigateToMembers = { pid ->
+                        navController.navigate(Members(pid)) {
+                            popUpTo<GenerateInvitation> { inclusive = true }
+                        }
+                    },
+                )
             }
 
             composable<RedeemInvitation> {
                 RedeemInvitationScreen(onNavigateBack = { navController.popBackStack() })
             }
 
-            composable<Members> {
-                MembersScreen(onNavigateBack = { navController.popBackStack() })
+            composable<Members> { backStackEntry ->
+                val route = backStackEntry.toRoute<Members>()
+                MembersScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    onNavigateToInvite = { personName ->
+                        navController.navigate(GenerateInvitation(route.personId, personName))
+                    },
+                )
             }
 
             composable<AddTherapy> { backStackEntry ->

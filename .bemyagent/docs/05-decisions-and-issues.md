@@ -21,6 +21,7 @@
 | D-13 | GitFlow | `main`, `develop`, `feature/*`, `release/*`, `hotfix/*` | inline |
 | D-14 | TDD | Test-Driven Development obbligatorio, coverage ≥ 80% | inline |
 | D-16 | Bottom navigation shell | NavHost annidato: root (auth) + `MainScreen` con NavigationBar 4 tab | inline |
+| D-19 | Riscatto invito (6.10): id=codice, rules `getAfter`, anteprima+conferma, annullo, nome+email redeemer | Fix `PERMISSION_DENIED`; creatore vede chi/quando accetta | inline |
 | D-18 | Monetizzazione per Persona (specced) | Free: 3 Persone × storico 30 gg (TTL server-side); codici una tantum, non ricorrenti: "+1 Persona" o "storico illimitato per questa Persona"; fase 1 su Spark, pagamento reale in M12-futuro | [specs/pro-tier.md](specs/pro-tier.md) |
 
 ## Decisioni Inline
@@ -64,6 +65,11 @@
 - **Problema**: Garantire atomicità del riscatto codice (single-use, scadenza, scrittura accesso) senza server-side logic
 - **Decisione**: Firestore transaction sul client: legge il documento invito, verifica `used=false` + scadenza, scrive `used=true` + aggiorna `personAccess[]`/`therapyAccess[]` in un'unica operazione atomica; Security Rules bloccano scritture non autorizzate
 - **Trade-off**: Un client malevolo con SDK custom potrebbe tentare abusi; mitigato dalle Security Rules (il documento invito è write-once su `used`) e dal codice 8-char monouso con entropia sufficiente. Upgrade futuro a Cloud Function è trasparente.
+
+### D-19 — Riscatto Invito: id=codice, rules con `getAfter`, anteprima+conferma (6.10, fix bug)
+- **Problema**: il riscatto dava `PERMISSION_DENIED`: la transaction fa `update` su `persons/{id}`/`therapies/{id}`, ma le rules ammettevano l'update solo ai membri già presenti (chi riscatta non lo è ancora). In più: nessun modo per il creatore di sapere chi/quando aveva accettato (la riga membro mostrava l'UID), codici generati con `Random` non crittografico, `read` aperto su tutta `invitations` (enumerazione dei codici).
+- **Decisione**: (1) il **doc id dell'invito è il codice** → lookup per `get`, niente query/indice, `list` consentito solo al creatore; (2) rules sul target: l'update di un non-membro è ammesso SOLO se aggiunge sé stesso come EDITOR (`members`+`memberIds`+`redeemedInvitationId`) e, nella stessa transaction, l'invito passa a `used=true, usedBy=uid` (`getAfter`), era `used=false`, non scaduto, stesso `targetId`/tipo, redeemer ≠ creatore; (3) l'invito registra `usedByName`, `usedByEmail` (deve coincidere con `request.auth.token.email`), `usedAt = request.time`; (4) UX scelta da mock: Membri con sezione «Inviti», Genera live (listener sull'invito), Riscatta con anteprima+conferma (il codice si consuma solo su «Accetta»), Annulla invito (`delete` creatore, solo non usato); (5) `SecureRandom` + alfabeto senza caratteri ambigui (31 simboli, 8 char ≈ 40 bit).
+- **Trade-off**: serve un account con email per riscattare (un anonimo non è verificabile dal creatore); campo extra `redeemedInvitationId` resta sul doc target; inviti vecchi (id casuale) non riscattabili dopo il deploy (vita 24h); rules da deployare a mano (`firebase deploy --only firestore:rules`). Debito noto, fuori scope: l'`update` generico su `persons` consente a ogni membro di modificare `members` (promozione a OWNER).
 
 ### D-09 — Indici Denormalizzati su users/{userId}
 - **Problema**: Firestore non supporta `JOIN`; per listare "tutte le Persone a cui ho accesso" serve un indice
