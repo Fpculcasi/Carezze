@@ -5,7 +5,7 @@
 - `DashboardViewModel` — `filteredPersons: StateFlow` (combine di persons + selectedPersonId + searchQuery); `recentLogs` usa `filteredPersons.flatMapLatest`
 - `ActivityLogRepositoryImpl.streamLogs(personId, from, to)` — query Firestore con range timestamp, indice composito richiesto
 - `MedicationLogRepositoryImpl.streamPendingDoses(therapyId)` — polling per countdown widget
-- `GlanceWidget.update()` — deve completare in < 500ms (limit Android widget framework)
+- `GlanceWidget.update()` — deve completare in < 500ms (limit Android widget framework); `TherapyWidget.provideGlance` legge Room + `getConfirmedLogsForTherapy` per istanza
 
 ## Test Coverage Overview
 
@@ -29,6 +29,9 @@
 | M7 (notifications) — task 7.7 | 8 (computeDueDoses × 8) | 0 | data/worker/MedicationReminderWorker |
 | **M7 total** | **8** | **0** | scheduling window logic |
 
+| M8 (widget) — task 8.6 | 23 (NextDoseCalculator × 13, WidgetActionHandler × 5, WidgetFormatters × 5) | 0 (nessun device) | widget/ logica pura + azioni |
+| **M8 total** | **23** | **0** | next-dose logic, action handler, formatters |
+
 > Aggiornare dopo ogni milestone. Target: ≥ 80% su domain + data layer.
 
 ## Navigazione / Schermate
@@ -39,26 +42,26 @@
 
 | Schermata | File (futuro) | Auth richiesta | Descrizione |
 |---|---|---|---|
-| Splash / Welcome | `ui/auth/WelcomeScreen.kt` ✅ | No | Entry point: locale o registrazione |
+| Splash / Welcome | `ui/auth/WelcomeScreen.kt` ✅ | No | Entry point: locale o registrazione; hero gradient + logo su cerchio bianco + CTA pill (5.7.6) |
 | Login | `ui/auth/LoginScreen.kt` ✅ | No | Email/password, Google |
 | Register | `ui/auth/RegisterScreen.kt` ✅ | No | Nuovo account + migrazione locale; checkbox T&C obbligatorio |
 | Verifica Email | `ui/auth/EmailVerificationScreen.kt` ✅ | Sì (email non verificata) | Blocco post-registrazione email; "Ho verificato" + resend 60s cooldown |
 | Privacy & Dati | `ui/settings/PrivacyDataScreen.kt` ✅ | No | Riepilogo raccolta dati + link GitHub Pages policy |
-| Dashboard | `ui/dashboard/DashboardScreen.kt` ✅ (stub) | No (locale ok) | Card view / Feed view toggle (M5) |
-| Quick Log Sheet | `ui/dashboard/QuickLogSheet.kt` | No | Bottom sheet 1-tap event |
+| Dashboard | `ui/dashboard/DashboardScreen.kt` ✅ (stub) | No (locale ok) | Card view (`PersonCard` = `BrandSurface` con `PersonAvatar`, `BrandChip` eventi 7gg, `GlassIconButton` "+") / Feed view toggle (M5, 5.7.6) |
+| Quick Log Sheet | `ui/dashboard/QuickLogSheet.kt` | No | Bottom sheet 1-tap event; selezione tipo con `TypeTile` tonal, titolo kind+Persona, salva pill (5.7.7) |
 | Lista Persone | `ui/person/PersonListScreen.kt` ✅ | No | Tutte le Persone accessibili |
-| Dettaglio Persona | `ui/person/PersonDetailScreen.kt` ✅ (stub) | No | Tab: Terapie / Log Attività (M4/M5) |
+| Dettaglio Persona | `ui/person/PersonDetailScreen.kt` ✅ (stub) | No | Header `BrandSurface` con avatar + elenco terapie in card tonal (M4/M5, 5.7.6) |
 | Aggiungi/Modifica Persona | `ui/person/EditPersonScreen.kt` ✅ | No | Form Persona |
 | Dettaglio Terapia | `ui/therapy/TherapyDetailScreen.kt` ✅ | No | Farmaci, barra progresso, contatore dosi rimanenti; FAB Modifica → EditTherapyScreen; overflow "Storico dosi" → TherapyLogScreen + "Termina" (dialog soft) + "Elimina" (dialog hard) |
 | Storico Dosi | `ui/therapy/TherapyLogScreen.kt` ✅ | No | Lista cronologica MedicationLog con nome farmaco + badge stato (TAKEN/SKIPPED/PENDING) + badge "Manuale"; FAB aggiunta dose manuale (dropdown farmaco + data + ora) |
-| Aggiungi Terapia | `ui/therapy/AddTherapyScreen.kt` ✅ | No | Wizard 2-step (info + farmaci) |
-| Modifica Terapia | `ui/therapy/EditTherapyScreen.kt` ✅ | No | Wizard 2-step pre-popolato; salva via `UpdateTherapyUseCase` |
+| Aggiungi Terapia | `ui/therapy/AddTherapyScreen.kt` ✅ | No | Wizard 2-step (info + farmaci) con `StepIndicator`, `PillButton`, farmaci in card tonal (5.7.7) |
+| Modifica Terapia | `ui/therapy/EditTherapyScreen.kt` ✅ | No | Wizard 2-step pre-popolato (stesso stile Add, 5.7.7); salva via `UpdateTherapyUseCase` |
 | Storico Lista | `ui/history/HistoryListScreen.kt` | No | Feed cronologico filtrato |
 | Storico Calendario | `ui/history/HistoryCalendarScreen.kt` | No | Vista mensile + dettaglio giorno |
 | Genera Invito | `ui/invitation/GenerateInvitationScreen.kt` ✅ | Sì | QR bitmap + codice testo + "Condividi" Intent |
 | Riscatta Invito | `ui/invitation/RedeemInvitationScreen.kt` ✅ | No | Input manuale 8-char; QR scanner rinviato (M6 backlog) |
 | Gestione Membri | `ui/invitation/MembersScreen.kt` ✅ | Sì | Lista membri + "Revoca" per EDITOR con dialog conferma |
-| Impostazioni | `ui/settings/SettingsScreen.kt` ✅ | No | Lingua, unità temperatura, quiet hours (Account/notifiche: M7) |
+| Impostazioni | `ui/settings/SettingsScreen.kt` ✅ | No | Lingua, unità temperatura, quiet hours in card tonal (Account/notifiche: M7) |
 
 ## Use Cases (Domain)
 
@@ -137,6 +140,38 @@
 **UI SyncDot** — dot 8dp (tertiary=PENDING, error=ERROR, invisible=SYNCED) in `HistoryListScreen` (trailingContent) e `TherapyLogScreen` (MedicationLogCard).
 
 **Fire-and-forget:** `QuickLogViewModel.save()` + `logMedication()` + `confirmScheduledDose()` → `isSaved=true` immediato + Toast "Registrato". `TherapyViewModel.submitTherapy()` → `onDone()` immediato + Toast "Terapia salvata". `TherapyLogScreen.AddManualLogDialog` → Toast "Dose registrata".
+
+## Widget Glance (M8)
+
+`widget/` — 3 widget, config per istanza nello stato Glance `Preferences` (`WidgetKeys`: person_id/person_name/therapy_id/therapy_name + ultimo feedback). UI in stile "Brand Gradient" (`WidgetUi.kt`: `WidgetSurface` con drawable `widget_bg_brand` chiaro/scuro, header kind MAIUSC + Persona, `ActionTile` glass, `PrimaryTile` sky, `CountdownChip`; colori da `BrandColors`).
+
+| Classe | File | Funzione |
+|---|---|---|
+| `TherapyWidget` / `TherapyWidgetReceiver` | `widget/TherapyWidget.kt`, `WidgetReceivers.kt` | prossima dose + countdown + bottone "Preso" (`MarkTakenAction`); refresh via `MedicationReminderWorker` → `WidgetRefresher` (15 min) + `updatePeriodMillis` 30 min |
+| `DiaperWidget` | `widget/DiaperWidget.kt` | Pipì / Pupù / Entrambi (`LogDiaperAction`) |
+| `MealWidget` | `widget/MealWidget.kt` | Seno / Formula / Solido (`LogMealAction`, senza quantità) |
+| `WidgetConfigActivity` | `widget/WidgetConfigActivity.kt` | `APPWIDGET_CONFIGURE` + `reconfigurable`: config a 2 passi (Persona → Terapia; 1 solo passo per Pannolino/Pasto) con `StepIndicator`/`SelectableCard`/`PillButton`, avatar col colore `PersonColorStore`; RESULT_CANCELED → widget non aggiunto |
+| `WidgetEntryPoint` | `widget/WidgetEntryPoint.kt` | `@EntryPoint` Hilt → `WidgetDataSource`, `WidgetActionHandler` |
+| `WidgetDataSource` | `widget/WidgetDataSource.kt` | `persons()`, `activeTherapies(personId)`, `nextDose(...)` (Room-first, timeout 5s sulle fetch) |
+| `WidgetActionHandler` | `widget/WidgetActionHandler.kt` | `logDiaper/logMeal/markTaken` via `LogActivityUseCase`/`LogMedicationUseCase`; failure se nessun utente |
+| `NextDoseCalculator` | `widget/NextDoseCalculator.kt` | puro (testato): prima dose non confermata oggi (in ritardo fino a 2h) o domani; tolleranza match 60s; rispetta `Fixed` duration |
+| `WidgetStateStore` / `WidgetConfig` / `WidgetKind` | `widget/WidgetConfig.kt` | lettura/scrittura stato per istanza; `WidgetKind.fromReceiver` per riconoscere il provider |
+| `WidgetFormatters` | `widget/WidgetFormatters.kt` | `durationLabel`, `timeLabel` |
+| `MedicationLogDao.getConfirmedLogsForTherapy` | `data/local/db/dao/` | log TAKEN/SKIPPED di una terapia in una finestra (per `nextDose`) |
+
+Risorse: `res/xml/{therapy,diaper,meal}_widget_info.xml`, stringhe `widget_*` (solo IT; EN in M9). Manifest: 3 `receiver` + `WidgetConfigActivity`.
+
+## Design system "Brand Gradient" (M5.7.4/5.7.5)
+
+Riferimento visivo: `work/8/8.7/mockups/index.html`. Token in `ui/theme/BrandTokens.kt` (`BrandColors`, `BrandShapes`, `BrandType`, `brandGradient(dark)`/`rememberBrandGradient()`); il gradient widget è duplicato in `res/drawable{,-night}/widget_bg_brand.xml` (tenere allineati). Componenti in `ui/components/BrandComponents.kt`: `PersonAvatar`, `StepIndicator`, `SelectableCard`, `BrandCard`, `PillButton` (con `@Preview`). Aggiunti `BrandSurface` (contenitore gradient cliccabile), `BrandChip`, `GlassIconButton`. `CarezzeTheme` (`Theme.kt` + `Color.kt`) espone ora un `ColorScheme` M3 completo chiaro/scuro dalla palette logo (no dynamic color). Usati da widget config, Dashboard, Persone, Profilo, Welcome, wizard terapia, `QuickLogSheet`. **Tema (5.7.15/5.7.16)**: `CarezzeTheme(darkTheme)` espone `LocalDarkTheme`; i colori sopra il gradient sono in `BrandColors.surface(dark)` → `BrandSurfaceColors` (variante chiara sky→lavanda con testo navy, scura navy con testo bianco), letti nei composable via `BrandTheme.colors`; widget: `ColorProvider(day, night)` + `drawable/widget_bg_brand` chiaro (segue il tema di SISTEMA). Preferenza Sistema/Chiaro/Scuro: `domain/model/ThemeMode.kt`, `data/local/ThemePreferenceStore.kt` (DataStore `theme_preference`, per dispositivo), letta in `MainActivity` (aggiorna anche le barre di sistema) e impostata da `SettingsScreen` (`ThemeModeSelector` a 3 segmenti).
+
+## Statistiche grafici (M5.7.10/5.7.11)
+
+`domain/usecase/stats/ActivityStats.kt` — funzioni pure per «Andamento»: `weightSeries`/`heightSeries`/`temperatureSeries` (+ `summarize`), `diapersPerDay`, `mealsPerDay`, `sleepPerDay` (notte 20–08 / pisolini, spezzato a mezzanotte), `adherence`; `ChartPeriod` (7/30/90/180/Tutto), `UnitConversions` (kg/lb, cm/in, °C/°F). Colori serie: `ChartColors` in `ui/theme/BrandTokens.kt`. Test: `ActivityStatsTest`.
+
+## Grafici e «Andamento» (M5.7.12–5.7.14)
+
+`ui/components/charts/` — Canvas stile B theme-aware: `ChartPalette` (`rememberChartPalette()`), `LineChart` (area, fasce, tooltip, tap/drag), `StackedBarChart(+Legend)`, `SleepTimeline`, `AdherenceDots`, `Sparkline`, `PeriodSelector`, `ChartCard`. `ui/trend/` — `TrendBuilder` (puro: dati → `TrendContent` per tab Peso/Temp./Pannolini/Pasti/Sonno/Terapia; periodo «Tutto» su tutte le tab, 5.7.17: sopra 90 giorni barre pannolini/pasti per settimana (somma), timeline sonno limitata agli ultimi 90 giorni, `startDate` di Tutto = più vecchio fra log e dosi), `TrendTiles` (tile Dashboard), `TrendViewModel` + `TrendScreen` (route `Trend(personId, metric?)`), `TrendTilesViewModel` + `PersonTrendTiles` (Dashboard, solo con UNA Persona visibile). Entry: riga «Andamento» in `PersonDetailScreen`, tile in `DashboardScreen`. Dominio: `SleepSegments` (timeline sonno). Test: `TrendBuilderTest`, `TrendTilesTest`, `TrendViewModelTest`, `SleepSegmentsTest`.
 
 ## Palette Persone
 
@@ -404,6 +439,6 @@ enum class InvitationType { PERSON, THERAPY }
 
 | Collection | Campi | Query |
 |---|---|---|
-| `persons/{pid}/activityLogs` | `timestamp DESC` | feed cronologico 30gg |
+| `persons/{pid}/activityLogs` | `timestamp DESC` | feed cronologico (tutto lo storico, 5.9) |
 | `persons/{pid}/therapies/{tid}/medicationLogs` | `scheduledTime DESC` | storico dosi |
 | `invitations` | `code ASC, expiresAt ASC` | lookup codice |

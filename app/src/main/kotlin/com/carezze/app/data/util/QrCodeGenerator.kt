@@ -9,17 +9,21 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class QrCodeGenerator @Inject constructor() {
-
-    fun generate(content: String, size: Int = 512): Bitmap {
-        val hints = mapOf(EncodeHintType.MARGIN to 1)
-        val bitMatrix = QRCodeWriter().encode(content, BarcodeFormat.QR_CODE, size, size, hints)
-        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.RGB_565)
-        for (x in 0 until size) {
-            for (y in 0 until size) {
-                bitmap.setPixel(x, y, if (bitMatrix[x, y]) Color.BLACK else Color.WHITE)
+class QrCodeGenerator
+    @Inject
+    constructor() {
+        fun generate(
+            content: String,
+            size: Int = 512,
+        ): Bitmap {
+            val hints = mapOf(EncodeHintType.MARGIN to 1)
+            val bitMatrix = QRCodeWriter().encode(content, BarcodeFormat.QR_CODE, size, size, hints)
+            val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.RGB_565)
+            for (x in 0 until size) {
+                for (y in 0 until size) {
+                    bitmap.setPixel(x, y, if (bitMatrix[x, y]) Color.BLACK else Color.WHITE)
+                }
             }
+            return bitmap
         }
-        return bitmap
     }
-}

@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Card
@@ -201,8 +200,7 @@ private fun CalendarGrid(
                                     isToday -> MaterialTheme.colorScheme.secondaryContainer
                                     else -> androidx.compose.ui.graphics.Color.Transparent
                                 },
-                            )
-                            .clickable { onDayClick(date) },
+                            ).clickable { onDayClick(date) },
                     contentAlignment = Alignment.Center,
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {

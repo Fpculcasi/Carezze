@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="it" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carezze · Mockup widget (M8.7)</title>
+<style>
+/* ---------- Tema (rispecchia Color.kt: Purple40/PurpleGrey40/Pink40 + Purple80 sky) ---------- */
+:root{
+  --surface:#fff; --surface2:#EEF1FA; --on:#141c4d; --on2:#5b6491; --line:#dde2f1;
+  --primary:#141c4d; --onprimary:#fff; --accent:#3AAEE7; --violet:#A456E0;
+  --err:#D93E4C; --errbg:#FDE4E6; --ok:#1B8F63; --okbg:#DDF5EA; --skybg:#DDF1FB; --vibg:#EEE0FA;
+  --page:#E9ECF6; --wall:linear-gradient(160deg,#9bd8f5,#b9a4f2 55%,#f7bcd3);
+}
+[data-theme=dark]{
+  --surface:#1B1F3A; --surface2:#2A2F55; --on:#EEF0FF; --on2:#A9B0D6; --line:#353b66;
+  --primary:#3AAEE7; --onprimary:#0b1030; --accent:#3AAEE7; --violet:#C58BF2;
+  --err:#FF8A8A; --errbg:#4a2430; --ok:#6FD9A8; --okbg:#1d4033; --skybg:#1f3b52; --vibg:#3a2a5a;
+  --page:#0d1020; --wall:linear-gradient(160deg,#1a2c4d,#3a2b5f 55%,#5b2a48);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--on);font:14px/1.4 Roboto,system-ui,"Segoe UI",sans-serif}
+header.top{position:sticky;top:0;z-index:10;display:flex;gap:16px;align-items:center;padding:10px 24px;background:var(--surface);border-bottom:1px solid var(--line)}
+header.top h1{font-size:16px;margin:0;flex:1}
+header.top a{color:var(--accent);text-decoration:none;font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:none;color:var(--on);padding:6px 14px;cursor:pointer;font:inherit}
+.seg button.on{background:var(--primary);color:var(--onprimary)}
+main{max-width:1280px;margin:0 auto;padding:24px}
+h2{font-size:22px;margin:32px 0 4px}
+.lead{color:var(--on2);margin:0 0 16px;max-width:760px}
+.style-block{margin:24px 0 40px}
+.style-head{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.style-head h3{margin:0;font-size:18px}
+.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--skybg);color:var(--on)}
+.pc{display:flex;gap:24px;flex-wrap:wrap;color:var(--on2);font-size:13px;margin:4px 0 14px}
+.pc b{color:var(--on)}
+.wall{background:var(--wall);border-radius:24px;padding:24px;display:flex;flex-wrap:wrap;gap:20px 24px}
+.cap{font-size:11px;color:rgba(255,255,255,.95);text-shadow:0 1px 2px rgba(0,0,0,.45);margin:0 0 6px 6px}
+.note{font-size:12px;color:var(--on2);margin-top:8px}
+
+/* ---------- Widget base ---------- */
+.w{width:340px;height:160px;border-radius:28px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.2);font-family:Roboto,system-ui,sans-serif}
+.hd{display:flex;align-items:center;gap:10px}
+.row{display:flex;gap:8px;flex:1;min-height:0}
+.th{display:flex;gap:10px;flex:1;min-height:0}
+.info{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0}
+.med{font-size:12px}
+.time{font-weight:800;line-height:1}
+.chip{display:inline-block;align-self:flex-start;border-radius:999px;font-size:11px;font-weight:700;padding:3px 10px}
+.fb{font-size:11px;white-space:nowrap}
+.unconf{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+.unconf .gear{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:18px}
+.unconf .t{font-size:13px;font-weight:600}
+.unconf .k{font-size:11px}
+
+/* ---------- A · Soft Card (Material You) ---------- */
+.sa{background:var(--surface);color:var(--on)}
+.sa .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;font-size:14px}
+.sa .kind{font-size:11px;color:var(--on2)}
+.sa .who{font-size:15px;font-weight:700;line-height:1.1}
+.sa .act{flex:1;background:var(--surface2);border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.sa .act .e{font-size:21px}.sa .act .l{font-size:12px;font-weight:600}
+.sa .time{font-size:30px}.sa .med{color:var(--on2)}
+.sa .chip{background:var(--skybg);color:var(--on)}.sa .chip.err{background:var(--errbg);color:var(--err)}
+.sa .time.err{color:var(--err)}
+.sa .pbtn{width:104px;border-radius:22px;background:var(--primary);color:var(--onprimary);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:14px;gap:2px}
+.sa .pbtn .e{font-size:20px}
+.sa .fb{color:var(--on2)}
+.sa .unconf .gear{background:var(--skybg)}.sa .unconf .k{color:var(--on2)}
+
+/* ---------- B · Brand Gradient ---------- */
+.sb{background:linear-gradient(135deg,#141c4d 0%,#324788 100%);color:#fff}
+[data-theme=dark] .sb{background:linear-gradient(135deg,#0a0e2c 0%,#1f2d66 100%)}
+.sb .kind{font-size:10px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:#3AAEE7}
+.sb .who{font-size:17px;font-weight:700;line-height:1.1}
+.sb .kic{margin-left:auto;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:16px}
+.sb .act{flex:1;background:rgba(255,255,255,.13);border-radius:18px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:13px;flex-direction:column}
+.sb .act .e{font-size:20px}.sb .act .l{font-size:12px}
+.sb .time{font-size:34px}.sb .med{color:rgba(255,255,255,.75)}
+.sb .chip{background:rgba(58,174,231,.25);color:#BFE6FA}.sb .chip.err{background:rgba(255,138,128,.25);color:#FFB4AC}
+.sb .time.err{color:#FFB4AC}
+.sb .pbtn{width:104px;border-radius:22px;background:#3AAEE7;color:#0b1030;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:14px;gap:2px}
+.sb .pbtn .e{font-size:20px}
+.sb .fb{color:rgba(255,255,255,.75)}
+.sb .unconf .gear{background:rgba(255,255,255,.15)}.sb .unconf .k{color:#3AAEE7;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;font-size:10px}
+
+/* ---------- C · Tiles colorati ---------- */
+.sc{background:var(--surface);color:var(--on)}
+.sc .dot{width:10px;height:10px;border-radius:50%}
+.sc .kind{font-size:12px;font-weight:700}
+.sc .kind span{color:var(--on2);font-weight:500}
+.sc .tile{flex:1;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.sc .tile .e{font-size:23px}.sc .tile .l{font-size:12px;font-weight:700}
+.sc .t0{background:var(--skybg)}.sc .t1{background:var(--vibg)}.sc .t2{background:var(--okbg)}
+.sc .sblock{flex:1;border-radius:20px;background:var(--skybg);padding:10px 14px;display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0}
+.sc .sblock.err{background:var(--errbg)}
+.sc .time{font-size:28px}.sc .med{color:var(--on2)}
+.sc .cd{font-size:12px;font-weight:700}.sc .sblock.err .cd,.sc .sblock.err .time{color:var(--err)}
+.sc .ok{width:100px;background:var(--okbg);color:var(--ok)}
+.sc .ok .l{font-size:14px}
+.sc .fb{color:var(--on2)}
+.sc .unconf{border:2px dashed var(--line);border-radius:20px}.sc .unconf .gear{background:var(--skybg)}.sc .unconf .k{color:var(--on2)}
+
+/* ---------- Telefono (configurazione) ---------- */
+.phones{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+.phone-wrap{display:flex;flex-direction:column;gap:6px}
+.phone-wrap .cap{color:var(--on2);text-shadow:none}
+.phone{width:312px;height:620px;border-radius:38px;border:8px solid #0e0f14;background:var(--surface);overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.sbar{height:26px;display:flex;justify-content:space-between;align-items:center;padding:0 20px;font-size:11px;font-weight:600;color:var(--on)}
+.appbar{display:flex;align-items:center;gap:12px;padding:6px 14px 10px}
+.appbar .x{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:var(--surface2);font-size:15px}
+.appbar .ttl{font-size:17px;font-weight:700}
+.body{flex:1;padding:4px 18px 0;overflow:hidden;display:flex;flex-direction:column;gap:10px}
+.cta{padding:12px 18px 20px}
+.btn{display:block;text-align:center;border-radius:999px;background:var(--primary);color:var(--onprimary);font-weight:700;padding:13px;cursor:pointer}
+.btn.ghost{background:none;color:var(--on)}
+.h1{font-size:22px;font-weight:800;line-height:1.2;margin:6px 0 0}
+.sub{color:var(--on2);font-size:13px;margin:-4px 0 4px}
+.prog{display:flex;gap:6px}.prog i{flex:1;height:4px;border-radius:4px;background:var(--line)}.prog i.on{background:var(--accent)}
+.step{font-size:11px;font-weight:700;color:var(--accent);letter-spacing:.8px;text-transform:uppercase}
+.card{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:var(--surface2);border:2px solid transparent;cursor:pointer}
+.card .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;font-size:16px;flex:none}
+.card .tx{flex:1;min-width:0}.card .n{font-weight:700}.card .s{font-size:12px;color:var(--on2)}
+.card .rd{width:22px;height:22px;border-radius:50%;border:2px solid var(--on2);flex:none;display:grid;place-items:center}
+.card.selected{border-color:var(--accent);background:var(--skybg)}
+.card.selected .rd{border-color:var(--accent);background:var(--accent)}
+.card.selected .rd::after{content:"✓";color:#fff;font-size:12px;font-weight:800}
+.card .ic{width:40px;height:40px;border-radius:12px;background:var(--vibg);display:grid;place-items:center;font-size:20px;flex:none}
+.lbl{font-size:12px;font-weight:700;color:var(--on2);letter-spacing:.6px;text-transform:uppercase;margin-top:4px}
+.chips{display:flex;gap:10px;overflow:hidden}
+.pchip{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border-radius:18px;border:2px solid transparent;cursor:pointer;min-width:70px}
+.pchip .av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:18px}
+.pchip .n{font-size:12px;font-weight:600}
+.pchip.selected{border-color:var(--accent);background:var(--skybg)}
+.preview{background:var(--wall);border-radius:20px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.preview .w{flex:none;transform:scale(.62);transform-origin:top center;margin-bottom:-61px;box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.preview>div:not(.cap){width:100%;display:flex;justify-content:center}
+.preview .cap{margin:0}
+.home{flex:1;background:var(--wall);position:relative;display:flex;flex-direction:column}
+.home .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:30px 18px}
+.home .grid i{aspect-ratio:1;border-radius:14px;background:rgba(255,255,255,.35)}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-radius:28px 28px 0 0;padding:10px 18px 18px;display:flex;flex-direction:column;gap:10px}
+.grab{width:36px;height:4px;border-radius:4px;background:var(--line);align-self:center}
+.row2{display:flex;gap:10px}.row2 .btn{flex:1}
+.pick{border:2px solid var(--primary);padding:6px 24px;border-radius:999px;font-weight:800;display:inline-block}
+.how{margin-top:40px;padding:18px 22px;border-radius:18px;background:var(--surface);border:1px solid var(--line)}
+code{background:var(--surface2);padding:1px 6px;border-radius:6px}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Carezze · Mockup widget &amp; configurazione <span class="tag">M8.7</span></h1>
+  <a href="#widgets">Widget</a><a href="#config">Configurazione</a>
+  <span class="seg" id="themeSeg"><button class="on" data-t="light">Chiaro</button><button data-t="dark">Scuro</button></span>
+</header>
+<main>
+  <h2 id="widgets">1 · Widget (dimensione 4×2)</h2>
+  <p class="lead">Tre direzioni stilistiche applicate a tutti e tre i widget e ai loro stati (normale, in ritardo, dopo «Preso», non configurato).
+  Cambia tema in alto: i widget reali seguono il tema di sistema. Le emoji sono un segnaposto, sul device appaiono nel font di sistema (Samsung); se preferisci icone proprie le trasformo in vector drawable.</p>
+  <div id="styles"></div>
+
+  <h2 id="config">2 · Schermata di configurazione</h2>
+  <p class="lead">Si apre quando aggiungi il widget (e con «Tocca per configurare»). Le schermate sono cliccabili: prova a selezionare Persona/Terapia.</p>
+  <div id="configs"></div>
+
+  <div class="how">
+    <b>Come scegliere:</b> dimmi ad es. <span class="pick">Widget B · Config C</span> (anche mescolando: «A per Terapia, B per gli altri»).
+    Posso anche combinare elementi («B ma con le tile di C»). Poi porto tutto in Kotlin/Glance.
+  </div>
+</main>
+
+<script>
+/* ---------- Dati finti ---------- */
+const COL = ['#4DB6AC','#BA68C8','#FFB74D','#64B5F6'];           // PersonColorPalette
+const PEOPLE = [['Luca',0,'Tu · Proprietario'],['Sofia',1,'Tu · Proprietario'],['Nonna Rosa',2,'Editor']];
+const THERAPIES = [['Antibiotico','2 farmaci · fino al 30/12'],['Febbre','1 farmaco · al bisogno'],['Vitamina D','1 farmaco · ogni giorno']];
+const LABEL = {therapy:'Terapia',diaper:'Pannolino',meal:'Pasto'};
+const KIC = {therapy:'💊',diaper:'🧷',meal:'🍼'};
+const ACT = {diaper:[['💧','Pipì'],['💩','Pupù'],['💧💩','Entrambi']], meal:[['🤱','Seno'],['🍼','Formula'],['🥣','Solido']]};
+const FB = {therapy:'Registrato: Amoxicillina · 14:02', diaper:'Registrato: Pipì · 14:02', meal:'Registrato: Formula · 14:02'};
+
+/* ---------- Generatore widget ---------- */
+function widget(s, kind, st='normal', who='Luca'){
+  const col = COL[PEOPLE.findIndex(p=>p[0]===who)] || COL[0];
+  const init = who[0];
+  const fb = (st==='fb'||st==='done') ? `<div class="fb">✓ ${FB[kind]}</div>` : '';
+  if(st==='unconf') return `<div class="w s${s}"><div class="unconf"><div class="gear">⚙️</div><div><div class="k">${LABEL[kind]}</div><div class="t">Tocca per configurare</div></div></div></div>`;
+  let head;
+  if(s==='a') head = `<div class="hd"><div class="av" style="background:${col}">${init}</div><div><div class="kind">${LABEL[kind]}${kind==='therapy'?' · Antibiotico':''}</div><div class="who">${who}</div></div></div>`;
+  if(s==='b') head = `<div class="hd"><div><div class="kind">${LABEL[kind]}${kind==='therapy'?' · Antibiotico':''}</div><div class="who">${who}</div></div><div class="kic">${KIC[kind]}</div></div>`;
+  if(s==='c') head = `<div class="hd"><div class="dot" style="background:${col}"></div><div class="kind">${LABEL[kind]} <span>· ${who}${kind==='therapy'?' · Antibiotico':''}</span></div></div>`;
+  let body;
+  if(kind==='therapy'){
+    const over = st==='overdue';
+    if(st==='empty') body = `<div class="info"><div class="med" style="font-size:13px">Nessuna dose in programma</div></div>`;
+    else {
+      const time = st==='done'?'20:00':over?'08:00':'14:00';
+      const cd = st==='done'?'tra 5 h 58 min':over?'in ritardo di 25 min':'tra 2 h 15 min';
+      const med = 'Amoxicillina 5 ml';
+      if(s==='c') body = `<div class="th"><div class="sblock ${over?'err':''}"><div class="med">${med}</div><div class="time">${time}</div><div class="cd">${cd}</div></div><div class="tile ok t2"><span class="e">✓</span><span class="l">Preso</span></div></div>`;
+      else body = `<div class="th"><div class="info"><div class="med">${med}</div><div class="time ${over?'err':''}">${time}</div><div class="chip ${over?'err':''}">${cd}</div></div><div class="pbtn"><span class="e">✓</span>Preso</div></div>`;
+    }
+  } else {
+    body = `<div class="row">${ACT[kind].map(([e,l],i)=> s==='c'
+      ? `<div class="tile t${i}"><span class="e">${e}</span><span class="l">${l}</span></div>`
+      : `<div class="act"><span class="e">${e}</span><span class="l">${l}</span></div>`).join('')}</div>`;
+  }
+  return `<div class="w s${s}">${head}${body}${fb}</div>`;
+}
+const cap = (t,h)=>`<div><div class="cap">${t}</div>${h}</div>`;
+
+const STYLES = [
+ {k:'a', name:'A · Soft Card', tag:'Material You, pulito',
+  desc:'Card chiara/scura con avatar colorato della Persona, bottoni «tonal» arrotondati. Il più vicino al look del resto dell’app e dei widget di sistema.',
+  pros:'Segue tema chiaro/scuro con i ColorProviders già presenti · massima leggibilità',
+  cons:'Meno “personalità” di brand; sulla wallpaper chiara resta una card bianca'},
+ {k:'b', name:'B · Brand Gradient', tag:'Identità forte',
+  desc:'Sfondo sfumato navy→indigo del logo, testo bianco, accento sky. Bottoni “glass” traslucidi e azione principale in azzurro.',
+  pros:'Riconoscibile come Carezze a colpo d’occhio · contrasto ottimo',
+  cons:'Gradiente = drawable XML (poco codice in più) · identico in chiaro e scuro · più “pesante” sulla home'},
+ {k:'c', name:'C · Tiles colorati', tag:'Giocoso, tap facili',
+  desc:'Sfondo neutro con grandi tile pastello per ogni azione e un blocco stato per la terapia (azzurro, rosso se in ritardo, tile verde «Preso»).',
+  pros:'Bersagli di tap più grandi · stato della dose leggibile subito · tono caldo adatto a bimbi/famiglia',
+  cons:'Più colori in gioco · tile pastello da tarare per il tema scuro'}
+];
+document.getElementById('styles').innerHTML = STYLES.map(S=>`
+ <section class="style-block">
+  <div class="style-head"><h3>${S.name}</h3><span class="tag">${S.tag}</span></div>
+  <p class="lead" style="margin:4px 0 6px">${S.desc}</p>
+  <div class="pc"><span><b>+</b> ${S.pros}</span><span><b>−</b> ${S.cons}</span></div>
+  <div class="wall">
+    ${cap('Terapia · prossima dose', widget(S.k,'therapy'))}
+    ${cap('Terapia · in ritardo', widget(S.k,'therapy','overdue'))}
+    ${cap('Terapia · dopo «Preso»', widget(S.k,'therapy','done'))}
+    ${cap('Terapia · nessuna dose', widget(S.k,'therapy','empty'))}
+    ${cap('Pannolino', widget(S.k,'diaper'))}
+    ${cap('Pannolino · dopo un tap', widget(S.k,'diaper','fb','Sofia'))}
+    ${cap('Pasto', widget(S.k,'meal'))}
+    ${cap('Pasto · dopo un tap', widget(S.k,'meal','fb','Sofia'))}
+    ${cap('Non configurato', widget(S.k,'diaper','unconf'))}
+  </div>
+ </section>`).join('') +
+ `<p class="note">Vincoli Glance rispettati in tutti gli stili: solo Box/Row/Column/Text/Image, angoli arrotondati (<code>cornerRadius</code>, effettivo da Android 12), niente ombre né blur; sfumature e alpha tramite drawable/ColorProvider.</p>`;
+
+/* ---------- Schermate di configurazione ---------- */
+const sbar = `<div class="sbar"><span>14:02</span><span>▲ ◖ ▮</span></div>`;
+const personCards = (sel=0)=>PEOPLE.map((p,i)=>`<div class="card ${i===sel?'selected':''}" data-name="${p[0]}"><div class="av" style="background:${COL[p[1]]}">${p[0][0]}</div><div class="tx"><div class="n">${p[0]}</div><div class="s">${p[2]}</div></div><div class="rd"></div></div>`).join('');
+const therCards = (sel=0,n=THERAPIES.length)=>THERAPIES.slice(0,n).map((t,i)=>`<div class="card ${i===sel?'selected':''}" data-name="${t[0]}"><div class="ic">💊</div><div class="tx"><div class="n">${t[0]}</div><div class="s">${t[1]}</div></div><div class="rd"></div></div>`).join('');
+const personChips = (sel=0)=>`<div class="chips">${PEOPLE.map((p,i)=>`<div class="pchip ${i===sel?'selected':''}" data-name="${p[0]}"><div class="av" style="background:${COL[p[1]]}">${p[0][0]}</div><div class="n">${p[0].split(' ')[0]}</div></div>`).join('')}</div>`;
+
+const CFG = [
+ {name:'Config 1 · Due passi a liste', tag:'Semplice, familiare',
+  desc:'Schermo intero, un passo alla volta con barra di avanzamento. Per Pannolino/Pasto c’è solo il passo 1 e il bottone diventa «Aggiungi widget».',
+  frames:[
+   ['Passo 1 · Persona', `${sbar}<div class="appbar"><div class="x">✕</div><div class="ttl">Configura widget</div></div>
+     <div class="body"><div class="prog"><i class="on"></i><i></i></div><div class="step">Passo 1 di 2</div><div class="h1">Chi vuoi seguire?</div><div class="sub">Il widget Terapia mostrerà le dosi di questa Persona.</div>
+     <div class="grp">${personCards(0)}</div></div><div class="cta"><div class="btn">Avanti</div></div>`],
+   ['Passo 2 · Terapia', `${sbar}<div class="appbar"><div class="x">←</div><div class="ttl">Configura widget</div></div>
+     <div class="body"><div class="prog"><i class="on"></i><i class="on"></i></div><div class="step">Passo 2 di 2</div><div class="h1">Quale terapia?</div><div class="sub">Solo le terapie attive di Luca.</div>
+     <div class="grp">${therCards(0)}</div></div><div class="cta"><div class="btn">Aggiungi widget</div></div>`]
+  ]},
+ {name:'Config 2 · Pagina unica con anteprima live', tag:'Consigliata: 1 schermata, vedi il risultato',
+  desc:'Tutto in una pagina: l’anteprima del widget in alto cambia mentre scegli. Persona come avatar orizzontali, Terapia come lista. Preselezionata la prima Persona → per un solo figlio basta un tap.',
+  frames:[
+   ['Pagina unica (prova a cliccare)', `${sbar}<div class="appbar"><div class="x">✕</div><div class="ttl">Configura widget</div></div>
+     <div class="body"><div class="preview"><div class="cap">Anteprima</div><div id="prevW">${widget('b','therapy','normal','Luca')}</div></div>
+     <div class="lbl">Persona</div><div class="grp" data-bind="who">${personChips(0)}</div>
+     <div class="lbl">Terapia</div><div class="grp" style="display:flex;flex-direction:column;gap:8px">${therCards(0)}</div></div>
+     <div class="cta"><div class="btn">Aggiungi widget</div></div>`],
+   ['Variante Pannolino/Pasto (senza Terapia)', `${sbar}<div class="appbar"><div class="x">✕</div><div class="ttl">Configura widget</div></div>
+     <div class="body"><div class="preview"><div class="cap">Anteprima</div>${widget('b','diaper','normal','Sofia')}</div>
+     <div class="lbl">Persona</div><div class="grp">${personChips(1)}</div><div class="sub" style="margin-top:8px">Il widget registrerà un pannolino per Sofia con un solo tap.</div></div>
+     <div class="cta"><div class="btn">Aggiungi widget</div></div>`]
+  ]},
+ {name:'Config 3 · Bottom sheet', tag:'Leggero, resta sulla home',
+  desc:'Un pannello che sale dal basso sopra la home (activity traslucida + ModalBottomSheet): contesto visibile, nessun cambio di schermata.',
+  frames:[
+   ['Bottom sheet', `${sbar}<div class="home"><div class="grid">${'<i></i>'.repeat(12)}</div><div class="dim"></div>
+     <div class="sheet"><div class="grab"></div><div class="h1" style="font-size:19px">Configura Terapia</div>
+     <div class="lbl">Persona</div><div class="grp">${personChips(0)}</div>
+     <div class="lbl">Terapia</div><div class="grp" style="display:flex;flex-direction:column;gap:8px">${therCards(0,2)}</div>
+     <div class="row2" style="margin-top:4px"><div class="btn ghost">Annulla</div><div class="btn">Aggiungi</div></div></div></div>`]
+  ]}
+];
+document.getElementById('configs').innerHTML = CFG.map((C,i)=>`
+ <section class="style-block" id="cfg${i+1}">
+  <div class="style-head"><h3>${C.name}</h3><span class="tag">${C.tag}</span></div>
+  <p class="lead" style="margin:4px 0 14px">${C.desc}</p>
+  <div class="phones">${C.frames.map(([t,h])=>`<div class="phone-wrap"><div class="cap">${t}</div><div class="phone">${h}</div></div>`).join('')}</div>
+ </section>`).join('');
+
+/* ---------- Interazioni ---------- */
+document.getElementById('themeSeg').addEventListener('click',e=>{
+  const t=e.target.dataset.t; if(!t) return;
+  document.documentElement.dataset.theme=t;
+  [...e.currentTarget.children].forEach(b=>b.classList.toggle('on',b===e.target));
+});
+document.addEventListener('click',e=>{
+  const it=e.target.closest('.card,.pchip'); if(!it) return;
+  const grp=it.parentElement;
+  [...grp.children].forEach(c=>c.classList.toggle('selected',c===it));
+  const phone=it.closest('.phone');
+  if(phone && it.classList.contains('pchip') && phone.querySelector('#prevW')){
+    phone.querySelector('#prevW').innerHTML = widget('b','therapy','normal',it.dataset.name);
+  }
+});
+</script>
+</body>
+</html>

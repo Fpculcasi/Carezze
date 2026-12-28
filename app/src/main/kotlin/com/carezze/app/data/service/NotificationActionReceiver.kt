@@ -23,11 +23,16 @@ const val EXTRA_SCHEDULED_TIME = "scheduled_time_epoch"
 
 @AndroidEntryPoint
 class NotificationActionReceiver : BroadcastReceiver() {
-
     @Inject lateinit var logMedicationUseCase: LogMedicationUseCase
+
     @Inject lateinit var firebaseAuth: FirebaseAuth
 
-    override fun onReceive(context: Context, intent: Intent) {
+    // Un BroadcastReceiver non deve mai crashare e deve sempre chiamare pending.finish()
+    @Suppress("TooGenericExceptionCaught")
+    override fun onReceive(
+        context: Context,
+        intent: Intent,
+    ) {
         if (intent.action != ACTION_MEDICATION_TAKEN) return
 
         val personId = intent.getStringExtra(EXTRA_PERSON_ID) ?: return
@@ -44,7 +49,14 @@ class NotificationActionReceiver : BroadcastReceiver() {
                     personId = personId,
                     therapyId = therapyId,
                     medicationId = medicationId,
-                    scheduledTime = if (scheduledTimeEpoch > 0) Instant.ofEpochSecond(scheduledTimeEpoch) else Instant.now(),
+                    scheduledTime =
+                        if (scheduledTimeEpoch >
+                            0
+                        ) {
+                            Instant.ofEpochSecond(scheduledTimeEpoch)
+                        } else {
+                            Instant.now()
+                        },
                     status = MedicationStatus.TAKEN,
                     userId = uid,
                 )

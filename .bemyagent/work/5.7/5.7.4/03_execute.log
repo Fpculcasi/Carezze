@@ -1,0 +1,4 @@
+# EXECUTE — 5.7.4 Design tokens
+
+- crea `ui/theme/BrandTokens.kt`, `res/drawable/widget_bg_brand.xml`, `res/drawable-night/widget_bg_brand.xml` → `:app:compileDebugKotlin` OK
+- next: componenti 5.7.5

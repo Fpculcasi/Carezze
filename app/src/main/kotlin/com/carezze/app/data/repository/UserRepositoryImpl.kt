@@ -44,7 +44,10 @@ class UserRepositoryImpl
                 snapshot.toDomain(userId) ?: error("User document not found for $userId")
             }
 
-        override suspend fun updateFcmToken(userId: String, token: String): Result<Unit> =
+        override suspend fun updateFcmToken(
+            userId: String,
+            token: String,
+        ): Result<Unit> =
             runCatching {
                 usersCollection()
                     .document(userId)
@@ -80,7 +83,8 @@ class UserRepositoryImpl
                 email = getString("email"),
                 displayName = getString("displayName") ?: "Utente",
                 language =
-                    getString("language")?.uppercase()
+                    getString("language")
+                        ?.uppercase()
                         ?.let { runCatching { Language.valueOf(it) }.getOrNull() } ?: Language.IT,
                 temperatureUnit =
                     getString("temperatureUnit")

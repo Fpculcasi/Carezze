@@ -1,0 +1,4 @@
+# EXECUTE — 8.7.2 Config a 2 passi
+
+- riscritto `WidgetConfigActivity.kt` (step 1 Persona / step 2 Terapia, BackHandler, rememberSaveable, avatar da PersonColorStore), nuove stringhe, rimosse `widget_config_pick_*`
+- compile/lint/test/assemble come 8.7.1; install non eseguita (nessun device)

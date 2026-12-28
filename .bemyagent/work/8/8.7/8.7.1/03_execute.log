@@ -1,0 +1,6 @@
+# EXECUTE — 8.7.1 Widget stile B
+
+- riscritti `WidgetUi.kt`, `TherapyWidget.kt`, `DiaperWidget.kt`, `MealWidget.kt` (Box cliccabili al posto di Button, sfondo ImageProvider gradient)
+- INCIDENTE: file in staging; `git checkout` post-ktlint ha ripristinato dall'indice 5 file widget → riscritti dal contenuto della sessione; procedura ktlint sostituita da backup+cmp (vedi 05-decisions)
+- `:app:compileDebugKotlin`, ktlintFormat sicuro, `detekt`+`ktlintCheck` (nessuna violazione widget/), `testDebugUnitTest` 149/149, `assembleDebug` OK
+- `installDebug` FALLITO: nessun device (adb devices vuoto)

@@ -1,0 +1,11 @@
+# 03_execute.log — 5.7.6 (+ 5.7.7)
+- S1 `Color.kt`/`Theme.kt` ColorScheme completo → next: componenti → compileDebugKotlin OK
+- S2 `BrandComponents.kt`: `BrandSurface`, `BrandCard(onClick)`, `BrandChip`, `GlassIconButton` → next: Dashboard
+- S3 DashboardScreen `PersonCard` → BrandSurface/PersonAvatar/BrandChip/GlassIconButton → compile OK
+- S4 PersonListScreen `PersonItem` tonal + PersonAvatar → compile OK
+- S5 PersonDetail header BrandSurface + card terapie tonal; SettingsScreen card tonal; ProfileScreen hero + PillButton → compile OK
+- S6 WelcomeScreen hero gradient + PillButton → compile OK
+- 5.7.7 Add/EditTherapy: StepIndicator, PillButton, card farmaco; QuickLogSheet: TypeTile, titolo kind+Persona, SaveButton pill → compile OK
+- ktlintCheck/detekt: nessuna nuova violazione sulle righe nuove (restano import inutilizzati preesistenti: DashboardScreen:21, PersonDetail:20, PersonList:13-15, Add/Edit Icons, Welcome:34); due righe >120 corrette
+- testDebugUnitTest → BUILD SUCCESSFUL; installDebug → "Installed on 1 device"
+- Screenshot device: IMPOSSIBILE, telefono bloccato (keyguard, deviceLocked=1); non tento lo sblocco → next: chiedere all'utente di sbloccare / rimandare a 5.7.3

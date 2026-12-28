@@ -212,7 +212,9 @@ class TherapyRepositoryImpl
                 }.getOrDefault(TherapyDuration.Indefinite)
             val members =
                 runCatching {
-                    Json.parseToJsonElement(membersJson).jsonObject
+                    Json
+                        .parseToJsonElement(membersJson)
+                        .jsonObject
                         .mapNotNull { (k, v) ->
                             val role =
                                 runCatching { MemberRole.valueOf(v.jsonPrimitive.content) }
@@ -244,11 +246,17 @@ class TherapyRepositoryImpl
                     }
                 }.getOrDefault(emptyList())
             return Therapy(
-                id = id, personId = personId, name = name, createdBy = createdBy,
+                id = id,
+                personId = personId,
+                name = name,
+                createdBy = createdBy,
                 startDate = LocalDate.ofEpochDay(startDateEpochDay),
-                duration = duration, isActive = isActive,
+                duration = duration,
+                isActive = isActive,
                 endDate = endDateEpochDay?.let { LocalDate.ofEpochDay(it) },
-                members = members, medications = medications, syncStatus = sync,
+                members = members,
+                medications = medications,
+                syncStatus = sync,
             )
         }
 
@@ -260,8 +268,12 @@ class TherapyRepositoryImpl
             val startDate = getTimestamp("startDate")?.toLocalDate() ?: return null
             val duration = (get("duration") as? Map<*, *>)?.toDuration() ?: return null
             return Therapy(
-                id = id, personId = personId, name = name, createdBy = createdBy,
-                startDate = startDate, duration = duration,
+                id = id,
+                personId = personId,
+                name = name,
+                createdBy = createdBy,
+                startDate = startDate,
+                duration = duration,
                 isActive = getBoolean("isActive") ?: true,
                 endDate = getTimestamp("endDate")?.toLocalDate(),
                 members = membersFrom(get("members")),

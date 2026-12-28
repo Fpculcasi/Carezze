@@ -16,8 +16,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenuItem
@@ -119,7 +117,8 @@ fun TherapyLogScreen(
                     MedicationLogCard(
                         log = log,
                         medicationName =
-                            therapy?.medications
+                            therapy
+                                ?.medications
                                 ?.firstOrNull { it.id == log.medicationId }
                                 ?.name ?: "Farmaco sconosciuto",
                     )
@@ -219,8 +218,24 @@ private fun AddManualLogDialog(
     var selectedMedication by rememberSaveable { mutableStateOf(medications.firstOrNull()?.id ?: "") }
     var dropdownExpanded by rememberSaveable { mutableStateOf(false) }
     var dateText by rememberSaveable { mutableStateOf(LocalDate.now().toString()) }
-    var hourText by rememberSaveable { mutableStateOf(LocalTime.now().hour.toString().padStart(2, '0')) }
-    var minuteText by rememberSaveable { mutableStateOf(LocalTime.now().minute.toString().padStart(2, '0')) }
+    var hourText by rememberSaveable {
+        mutableStateOf(
+            LocalTime
+                .now()
+                .hour
+                .toString()
+                .padStart(2, '0'),
+        )
+    }
+    var minuteText by rememberSaveable {
+        mutableStateOf(
+            LocalTime
+                .now()
+                .minute
+                .toString()
+                .padStart(2, '0'),
+        )
+    }
 
     val selectedMedName = medications.firstOrNull { it.id == selectedMedication }?.name ?: ""
 
@@ -297,7 +312,8 @@ private fun AddManualLogDialog(
                 onClick = {
                     if (date != null && hour != null && minute != null) {
                         val instant =
-                            date.atTime(hour, minute)
+                            date
+                                .atTime(hour, minute)
                                 .atZone(ZoneId.systemDefault())
                                 .toInstant()
                         onConfirm(selectedMedication, instant)

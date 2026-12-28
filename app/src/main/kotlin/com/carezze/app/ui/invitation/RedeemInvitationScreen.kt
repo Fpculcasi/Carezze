@@ -19,7 +19,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -62,17 +61,19 @@ fun RedeemInvitationScreen(
         },
     ) { padding ->
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(padding),
             contentAlignment = Alignment.Center,
         ) {
             when (val state = uiState) {
                 is RedeemInvitationUiState.Idle, is RedeemInvitationUiState.Error -> {
                     Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 24.dp),
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
@@ -95,16 +96,20 @@ fun RedeemInvitationScreen(
                             label = { Text("Codice (8 caratteri)") },
                             singleLine = true,
                             textStyle = TextStyle(fontFamily = FontFamily.Monospace),
-                            keyboardOptions = KeyboardOptions(
-                                capitalization = KeyboardCapitalization.Characters,
-                                keyboardType = KeyboardType.Ascii,
-                                imeAction = ImeAction.Done,
-                            ),
+                            keyboardOptions =
+                                KeyboardOptions(
+                                    capitalization = KeyboardCapitalization.Characters,
+                                    keyboardType = KeyboardType.Ascii,
+                                    imeAction = ImeAction.Done,
+                                ),
                             keyboardActions = KeyboardActions(onDone = { viewModel.redeem(code) }),
                             isError = state is RedeemInvitationUiState.Error,
-                            supportingText = if (state is RedeemInvitationUiState.Error) {
-                                { Text(state.message, color = MaterialTheme.colorScheme.error) }
-                            } else null,
+                            supportingText =
+                                if (state is RedeemInvitationUiState.Error) {
+                                    { Text(state.message, color = MaterialTheme.colorScheme.error) }
+                                } else {
+                                    null
+                                },
                             modifier = Modifier.fillMaxWidth(),
                         )
                         Button(
@@ -121,9 +126,10 @@ fun RedeemInvitationScreen(
 
                 is RedeemInvitationUiState.Success -> {
                     Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 24.dp),
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {

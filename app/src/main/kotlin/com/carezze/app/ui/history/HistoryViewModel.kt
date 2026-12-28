@@ -20,13 +20,14 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import java.time.Instant
-import java.time.temporal.ChronoUnit
 import javax.inject.Inject
 
 sealed class HistoryEvent {
     abstract val timestamp: Instant
 
-    data class Activity(val log: ActivityLog) : HistoryEvent() {
+    data class Activity(
+        val log: ActivityLog,
+    ) : HistoryEvent() {
         override val timestamp: Instant get() = log.timestamp
     }
 
@@ -51,7 +52,7 @@ class HistoryViewModel
     ) : ViewModel() {
         val personId: String = checkNotNull(savedStateHandle["personId"])
 
-        private val from: Instant = Instant.now().minus(30, ChronoUnit.DAYS)
+        private val from: Instant = Instant.EPOCH
         private val to: Instant = Instant.now()
 
         private val activityEvents: Flow<List<HistoryEvent>> =
@@ -59,16 +60,14 @@ class HistoryViewModel
                 .catch { e ->
                     Log.e("HistoryViewModel", "activityLogs($personId) error", e)
                     emit(emptyList())
-                }
-                .map { logs -> logs.map { HistoryEvent.Activity(it) } }
+                }.map { logs -> logs.map { HistoryEvent.Activity(it) } }
 
         private val medicationEvents: Flow<List<HistoryEvent>> =
             observeTherapies(personId)
                 .catch { e ->
                     Log.e("HistoryViewModel", "therapies($personId) error", e)
                     emit(emptyList())
-                }
-                .flatMapLatest { therapies ->
+                }.flatMapLatest { therapies ->
                     if (therapies.isEmpty()) {
                         flowOf(emptyList())
                     } else {
@@ -99,6 +98,5 @@ class HistoryViewModel
         val events: StateFlow<List<HistoryEvent>> =
             combine(activityEvents, medicationEvents) { activities, medications ->
                 (activities + medications).sortedByDescending { it.timestamp }
-            }
-                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     }

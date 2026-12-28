@@ -1,0 +1,6 @@
+# 03_execute.log — 5.7.15 (+5.7.16)
+- 5.7.16: `ThemeMode`, `ThemePreferenceStore` (DataStore), `LocalDarkTheme` in `Theme.kt`, `MainActivity` (preferenza + SystemBarStyle), `SettingsViewModel`/`SettingsScreen` (`ThemeModeSelector`) → compile OK
+- 5.7.15: `BrandTokens.kt` riscritto (`BrandSurfaceColors`, `BrandTheme.colors`, gradient chiaro/scuro); rimossi token statici `OnGradient*/Glass/*Chip*` → errori di compilazione guidano la sostituzione in Welcome/Dashboard/PersonDetail/Profile/BrandComponents/WidgetUi → compile OK
+- Widget: `ColorProvider(day,night)` (import `androidx.glance.color.ColorProvider`), drawable chiaro `widget_bg_brand` → compile OK
+- ktlint/detekt: file nuovi/modificati puliti salvo violazioni preesistenti (SettingsViewModel:29, SettingsScreen:156-158); test: `ThemePreferenceStoreTest` 2/2, `testDebugUnitTest` BUILD SUCCESSFUL; installDebug OK
+- Device (sistema in tema chiaro): Home con gradient chiaro leggibile (screenshot l_home.png). Schermo spento/bloccato prima di Impostazioni → resto da verificare

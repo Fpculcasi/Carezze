@@ -170,8 +170,7 @@ class QuickLogViewModel
                         .catch { e ->
                             Log.e("QuickLogViewModel", "loadTherapies($personId) error", e)
                             _state.update { it.copy(error = e.message) }
-                        }
-                        .collect { list ->
+                        }.collect { list ->
                             val active = list.filter { t -> t.isActive }
                             _state.update { it.copy(therapies = active, scheduledDoses = buildScheduledDoses(active)) }
                         }
@@ -286,7 +285,14 @@ class QuickLogViewModel
             save(
                 personId,
                 ActivityLog.Weight(
-                    UUID.randomUUID().toString(), personId, Instant.now(), userId, weight, weightUnit, null, null,
+                    UUID.randomUUID().toString(),
+                    personId,
+                    Instant.now(),
+                    userId,
+                    weight,
+                    weightUnit,
+                    null,
+                    null,
                     notes?.ifBlank {
                         null
                     },

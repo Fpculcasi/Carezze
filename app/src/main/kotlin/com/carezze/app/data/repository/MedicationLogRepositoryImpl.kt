@@ -36,8 +36,11 @@ class MedicationLogRepositoryImpl
         private fun logsCollection(
             personId: String,
             therapyId: String,
-        ) = firestore.collection("persons").document(personId)
-            .collection("therapies").document(therapyId)
+        ) = firestore
+            .collection("persons")
+            .document(personId)
+            .collection("therapies")
+            .document(therapyId)
             .collection("medicationLogs")
 
         override fun observeLogs(

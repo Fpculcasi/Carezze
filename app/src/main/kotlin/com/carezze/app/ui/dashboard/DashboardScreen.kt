@@ -18,16 +18,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -52,13 +47,22 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.fpculcasi.carezze.R
 import com.fpculcasi.carezze.domain.model.ActivityLog
 import com.fpculcasi.carezze.domain.model.DiaperType
 import com.fpculcasi.carezze.domain.model.Person
+import com.fpculcasi.carezze.ui.components.BrandChip
+import com.fpculcasi.carezze.ui.components.BrandSurface
+import com.fpculcasi.carezze.ui.components.GlassIconButton
+import com.fpculcasi.carezze.ui.components.PersonAvatar
+import com.fpculcasi.carezze.ui.theme.BrandTheme
+import com.fpculcasi.carezze.ui.theme.BrandType
 import com.fpculcasi.carezze.ui.theme.CarezzeTheme
 import com.fpculcasi.carezze.ui.theme.personColor
+import com.fpculcasi.carezze.ui.trend.PersonTrendTiles
+import com.fpculcasi.carezze.ui.trend.TrendMetric
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -72,6 +76,7 @@ fun DashboardScreen(
     onNavigateToHistory: (personId: String) -> Unit = {},
     onNavigateToAddTherapy: (personId: String) -> Unit = {},
     onNavigateToTherapyLog: (personId: String, therapyId: String) -> Unit = { _, _ -> },
+    onNavigateToTrend: (personId: String, metric: TrendMetric) -> Unit = { _, _ -> },
     viewModel: DashboardViewModel = hiltViewModel(),
 ) {
     val persons by viewModel.persons.collectAsState()
@@ -97,6 +102,7 @@ fun DashboardScreen(
         onNavigateToPersons = onNavigateToPersons,
         onNavigateToHistory = onNavigateToHistory,
         onOpenQuickLog = { personId -> quickLogPersonId = personId },
+        onNavigateToTrend = onNavigateToTrend,
     )
 
     quickLogPersonId?.let { pid ->
@@ -133,6 +139,7 @@ internal fun DashboardContent(
     onNavigateToPersons: () -> Unit,
     onNavigateToHistory: (personId: String) -> Unit,
     onOpenQuickLog: (personId: String) -> Unit,
+    onNavigateToTrend: (personId: String, metric: TrendMetric) -> Unit = { _, _ -> },
 ) {
     Scaffold(
         topBar = {
@@ -180,6 +187,7 @@ internal fun DashboardContent(
                     onNavigateToHistory = onNavigateToHistory,
                     onNavigateToPersons = onNavigateToPersons,
                     onOpenQuickLog = onOpenQuickLog,
+                    onNavigateToTrend = onNavigateToTrend,
                 )
             } else {
                 FeedView(
@@ -273,6 +281,7 @@ private fun CardView(
     onNavigateToHistory: (personId: String) -> Unit,
     onNavigateToPersons: () -> Unit,
     onOpenQuickLog: (personId: String) -> Unit,
+    onNavigateToTrend: (personId: String, metric: TrendMetric) -> Unit = { _, _ -> },
 ) {
     when {
         allPersonsCount == 0 -> {
@@ -320,6 +329,14 @@ private fun CardView(
                         onOpenQuickLog = { onOpenQuickLog(person.id) },
                     )
                 }
+                if (persons.size == 1) {
+                    item(key = "trend-tiles") {
+                        PersonTrendTiles(
+                            personId = persons[0].id,
+                            onOpenTrend = { metric -> onNavigateToTrend(persons[0].id, metric) },
+                        )
+                    }
+                }
             }
         }
     }
@@ -333,62 +350,35 @@ private fun PersonCard(
     onNavigateToHistory: () -> Unit,
     onOpenQuickLog: () -> Unit,
 ) {
-    ElevatedCard(
-        onClick = onNavigateToHistory,
-        modifier = Modifier.fillMaxWidth(),
-        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 2.dp),
-    ) {
-        Row(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            BadgedBox(
-                badge = {
-                    if (recentLogCount > 0) {
-                        Badge { Text(recentLogCount.toString()) }
-                    }
-                },
-            ) {
-                Box(
-                    modifier =
-                        Modifier
-                            .size(40.dp)
-                            .background(personColor(colorIndex), CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        Icons.Default.Person,
-                        contentDescription = null,
-                        modifier = Modifier.size(24.dp),
-                        tint = Color.White,
-                    )
-                }
-            }
-            Spacer(Modifier.size(16.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(person.name, style = MaterialTheme.typography.titleMedium)
+    BrandSurface(modifier = Modifier.fillMaxWidth(), onClick = onNavigateToHistory) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            PersonAvatar(
+                initial = person.name,
+                color = personColor(colorIndex),
+                size = 52.dp,
+            )
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(person.name, color = BrandTheme.colors.onSurface, style = BrandType.Title)
                 if (person.nickname != null) {
-                    Text(
-                        person.nickname,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    Text(person.nickname, color = BrandTheme.colors.onSurfaceMuted, fontSize = 13.sp)
                 }
-                Text(
-                    if (recentLogCount == 0) {
-                        "Nessun evento negli ultimi 7 giorni"
-                    } else {
-                        "$recentLogCount eventi negli ultimi 7 giorni"
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                Spacer(Modifier.height(4.dp))
+                BrandChip(
+                    text =
+                        if (recentLogCount == 0) {
+                            "Nessun evento in 7 giorni"
+                        } else {
+                            "$recentLogCount eventi in 7 giorni"
+                        },
+                    warning = recentLogCount == 0,
                 )
             }
-            IconButton(onClick = onOpenQuickLog) {
-                Icon(painterResource(R.drawable.outline_add_24), contentDescription = "Registra evento")
+            GlassIconButton(onClick = onOpenQuickLog, contentDescription = "Registra evento") {
+                Icon(
+                    painterResource(R.drawable.outline_add_24),
+                    contentDescription = null,
+                    tint = BrandTheme.colors.onSurface,
+                )
             }
         }
     }

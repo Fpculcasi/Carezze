@@ -1,12 +1,15 @@
 package com.fpculcasi.carezze.ui.dashboard
 
 import android.widget.Toast
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -38,11 +41,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.fpculcasi.carezze.domain.model.DiaperType
 import com.fpculcasi.carezze.domain.model.MealType
@@ -52,6 +57,8 @@ import com.fpculcasi.carezze.domain.model.TemperatureUnit
 import com.fpculcasi.carezze.domain.model.Therapy
 import com.fpculcasi.carezze.domain.model.TherapyDuration
 import com.fpculcasi.carezze.domain.model.WeightUnit
+import com.fpculcasi.carezze.ui.theme.BrandShapes
+import com.fpculcasi.carezze.ui.theme.BrandType
 import com.fpculcasi.carezze.ui.theme.CarezzeTheme
 import java.time.LocalDate
 
@@ -91,10 +98,11 @@ fun QuickLogSheet(
                     .verticalScroll(rememberScrollState()),
         ) {
             Text(
-                "Registra evento per $personName",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
+                "REGISTRA EVENTO",
+                color = MaterialTheme.colorScheme.secondary,
+                style = BrandType.KindLabel.copy(fontSize = 11.sp),
             )
+            Text(personName, style = BrandType.Headline)
             Spacer(Modifier.height(16.dp))
 
             when {
@@ -168,16 +176,39 @@ private fun TypeSelectionGrid(onSelectType: (ActivityLogType) -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 row.forEach { (type, label) ->
-                    ElevatedButton(
+                    TypeTile(
+                        emoji = label.substringBefore(' '),
+                        title = label.substringAfter(' '),
                         onClick = { onSelectType(type) },
                         modifier = Modifier.weight(1f),
-                    ) {
-                        Text(label, style = MaterialTheme.typography.bodyMedium)
-                    }
+                    )
                 }
                 if (row.size == 1) Spacer(Modifier.weight(1f))
             }
         }
+    }
+}
+
+/** Tile tonal con emoji + etichetta (stile del widget/config). */
+@Composable
+private fun TypeTile(
+    emoji: String,
+    title: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier =
+            modifier
+                .clip(BrandShapes.Tile)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .clickable(onClick = onClick)
+                .padding(horizontal = 14.dp, vertical = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(emoji, fontSize = 22.sp)
+        Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -562,8 +593,7 @@ private fun DiaperForm(
                 DiaperType.DIRTY to "Pupù",
                 DiaperType.BOTH to "Entrambi",
                 DiaperType.DRY to "Asciutto",
-            ).forEach {
-                    (t, label) ->
+            ).forEach { (t, label) ->
                 FilterToggle(
                     label = label,
                     selected = selected == t,
@@ -659,7 +689,8 @@ private fun SaveButton(
     Button(
         onClick = onSave,
         enabled = !isLoading,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        shape = BrandShapes.Pill,
     ) {
         if (isLoading) {
             CircularProgressIndicator(

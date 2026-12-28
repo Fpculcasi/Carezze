@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="it" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carezze · Mockup grafici (M5.7.9)</title>
+<style>
+:root{
+  --surface:#fff; --surface2:#EEF1FA; --on:#141c4d; --on2:#5b6491; --line:#dde2f1;
+  --primary:#141c4d; --onprimary:#fff; --accent:#3AAEE7;
+  --err:#D93E4C; --errbg:#FDE4E6; --ok:#1B8F63; --okbg:#DDF5EA; --skybg:#DDF1FB; --vibg:#EEE0FA; --amberbg:#FFF0D6;
+  --page:#E9ECF6;
+}
+[data-theme=dark]{
+  --surface:#1B1F3A; --surface2:#2A2F55; --on:#EEF0FF; --on2:#A9B0D6; --line:#353b66;
+  --primary:#3AAEE7; --onprimary:#0b1030; --accent:#3AAEE7;
+  --err:#FF8A8A; --errbg:#4a2430; --ok:#6FD9A8; --okbg:#1d4033; --skybg:#1f3b52; --vibg:#3a2a5a; --amberbg:#4a3a1c;
+  --page:#0d1020;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--on);font:14px/1.4 Roboto,system-ui,"Segoe UI",sans-serif}
+header.top{position:sticky;top:0;z-index:10;display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:10px 24px;background:var(--surface);border-bottom:1px solid var(--line)}
+header.top h1{font-size:16px;margin:0;flex:1}
+header.top a{color:var(--accent);text-decoration:none;font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;align-items:center}
+.seg span{padding:0 10px;font-size:12px;color:var(--on2)}
+.seg button{border:0;background:none;color:var(--on);padding:6px 14px;cursor:pointer;font:inherit}
+.seg button.on{background:var(--primary);color:var(--onprimary)}
+main{max-width:1240px;margin:0 auto;padding:24px}
+h2{font-size:22px;margin:36px 0 4px}
+.lead{color:var(--on2);margin:0 0 16px;max-width:780px}
+.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--skybg);color:var(--on)}
+.block{margin:22px 0 38px}
+.bh{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}.bh h3{margin:0;font-size:18px}
+.pc{display:flex;gap:24px;flex-wrap:wrap;color:var(--on2);font-size:13px;margin:4px 0 12px}.pc b{color:var(--on)}
+.row{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+.cap{font-size:11px;color:var(--on2);margin:0 0 6px 6px}
+.how{margin-top:40px;padding:18px 22px;border-radius:18px;background:var(--surface);border:1px solid var(--line)}
+.pick{border:2px solid var(--primary);padding:6px 24px;border-radius:999px;font-weight:800;display:inline-block}
+
+/* ---------- Card grafico ---------- */
+.cc{width:372px;border-radius:28px;padding:16px;box-shadow:0 6px 18px rgba(0,0,0,.12);display:flex;flex-direction:column;gap:10px}
+.cc.sa{background:var(--surface);color:var(--on);
+  --main:#3AAEE7;--s1:#3AAEE7;--s2:#F2A33A;--s3:#A456E0;--grid:var(--line);--axis:var(--on2);--muted:var(--on2);
+  --chip:var(--skybg);--chiptx:var(--on);--tipbg:var(--primary);--tipfg:var(--onprimary);--ring:var(--surface);
+  --glass:var(--surface2);--glasson:var(--on);--glassact:var(--primary);--glassacttx:var(--onprimary);--statbg:var(--surface2);
+  --b1:rgba(27,143,99,.14);--b2:rgba(242,163,58,.20);--b3:rgba(217,62,76,.18)}
+.cc.sb{background:linear-gradient(135deg,#141c4d,#324788);color:#fff;
+  --main:#fff;--s1:#5CC3F2;--s2:#FFC266;--s3:#C58BF2;--grid:rgba(255,255,255,.16);--axis:rgba(255,255,255,.72);--muted:rgba(255,255,255,.75);
+  --chip:rgba(58,174,231,.28);--chiptx:#BFE6FA;--tipbg:#fff;--tipfg:#141c4d;--ring:#2a3a7a;
+  --glass:rgba(255,255,255,.13);--glasson:#fff;--glassact:#3AAEE7;--glassacttx:#0b1030;--statbg:rgba(255,255,255,.12);
+  --b1:rgba(111,217,168,.16);--b2:rgba(255,194,102,.20);--b3:rgba(255,138,138,.24)}
+[data-theme=dark] .cc.sb{background:linear-gradient(135deg,#0a0e2c,#1f2d66)}
+.ch{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.kind{font-size:10px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase}
+.sa .kind{color:var(--on2)}.sb .kind{color:#3AAEE7}
+.big{font-size:32px;font-weight:800;line-height:1.1;margin:2px 0 4px}.big small{font-size:14px;font-weight:600;color:var(--muted)}
+.chip{display:inline-block;border-radius:999px;font-size:11px;font-weight:700;padding:3px 10px;background:var(--chip);color:var(--chiptx)}
+.seg2{display:inline-flex;background:var(--glass);border-radius:999px;padding:3px;gap:2px}
+.seg2 button{border:0;background:none;color:var(--glasson);font:600 11px Roboto,system-ui;padding:5px 9px;border-radius:999px;cursor:pointer}
+.seg2 button.on{background:var(--glassact);color:var(--glassacttx)}
+.chartwrap{position:relative}
+.chartwrap svg{width:100%;height:auto;display:block;touch-action:none}
+.gr{stroke:var(--grid);stroke-width:1}.ax{fill:var(--axis);font-size:10px;font-family:Roboto,system-ui}
+.ln{fill:none;stroke:var(--main);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.vl{stroke:var(--grid);stroke-width:1;stroke-dasharray:3 3}
+.mk{fill:var(--main);stroke:var(--ring);stroke-width:3}
+.tip{position:absolute;transform:translate(-50%,-140%);background:var(--tipbg);color:var(--tipfg);font-size:11px;font-weight:700;padding:3px 8px;border-radius:8px;white-space:nowrap;pointer-events:none}
+.bnd1{fill:var(--b1)}.bnd2{fill:var(--b2)}.bnd3{fill:var(--b3)}
+.s1{fill:var(--s1)}.s2{fill:var(--s2)}.s3{fill:var(--s3)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.dots{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:4px 0}
+.dots div{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:700;color:#0b1030}
+.dots .ok{background:#6FD9A8}.dots .skip{background:#FFC266}.dots .miss{background:#FF8A8A}.dots .fut{background:transparent;border:2px dashed var(--grid);color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{border-radius:16px;padding:10px;background:var(--statbg)}
+.stat b{display:block;font-size:15px}.stat span{font-size:11px;color:var(--muted)}
+.cc.compact{padding:14px;gap:6px}.cc.compact .big{font-size:24px}
+
+/* ---------- C · Tile dashboard ---------- */
+.tiles{width:372px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{border-radius:24px;padding:14px;background:var(--surface);color:var(--on);box-shadow:0 6px 18px rgba(0,0,0,.12);display:flex;flex-direction:column;gap:2px}
+.tile .tk{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--on2)}
+.tile .ti{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:var(--skybg)}
+.tile .tb{font-size:26px;font-weight:800;margin-top:6px}.tile .tb small{font-size:12px;font-weight:600;color:var(--on2)}
+.tile .td{font-size:11px;font-weight:700;color:var(--ok)}.tile .td.dn{color:var(--err)}.tile .td.nt{color:var(--on2)}
+.tile svg{width:100%;height:36px;margin-top:6px}
+.tile .sp{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.tile .spb{fill:var(--accent)}
+
+/* ---------- Telefono ---------- */
+.phone{width:312px;height:640px;border-radius:38px;border:8px solid #0e0f14;background:var(--page);overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.sbar{height:26px;display:flex;justify-content:space-between;align-items:center;padding:0 20px;font-size:11px;font-weight:600;background:var(--surface)}
+.appbar{display:flex;align-items:center;gap:10px;padding:6px 14px 10px;background:var(--surface)}
+.appbar .x{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:var(--surface2);font-size:15px}
+.appbar .ttl{font-size:17px;font-weight:700;flex:1}
+.who{display:flex;align-items:center;gap:6px;background:var(--surface2);border-radius:999px;padding:3px 10px 3px 3px;font-size:12px;font-weight:700}
+.who i{width:24px;height:24px;border-radius:50%;background:#4DB6AC;color:#fff;display:grid;place-items:center;font-style:normal}
+.tabs{display:flex;gap:8px;padding:0 14px 10px;background:var(--surface);overflow:hidden}
+.tabs button{border:2px solid transparent;background:var(--surface2);color:var(--on);font:600 12px Roboto,system-ui;padding:7px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.tabs button.on{border-color:var(--accent);background:var(--skybg)}
+.pbody{flex:1;padding:12px 14px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.pbody .cc{width:100%;box-shadow:none;padding:14px}
+.list{background:var(--surface);border-radius:18px;padding:4px 14px}
+.list div{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px}
+.list div:last-child{border:0}.list b{font-size:13px}.list span{color:var(--on2)}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Carezze · Mockup grafici dati <span class="tag">M5.7.9</span></h1>
+  <a href="#cards">Stile card</a><a href="#gallery">Galleria</a><a href="#screens">Schermata</a>
+  <span class="seg" id="styleSeg"><span>Stile grafico</span><button data-s="a">A</button><button class="on" data-s="b">B</button></span>
+  <span class="seg" id="themeSeg"><button class="on" data-t="light">Chiaro</button><button data-t="dark">Scuro</button></span>
+</header>
+<main>
+  <h2 id="cards">1 · Stile della card grafico</h2>
+  <p class="lead">Esempio sul <b>peso</b> di Vicky (dati finti, crescita plausibile: inferenza, non dati reali). Passa il mouse sul grafico per il tooltip e cambia il periodo. <b>C</b> è la versione compatta da dashboard (tile + sparkline) che apre il dettaglio.</p>
+  <div class="row" id="cardStyles"></div>
+
+  <h2 id="gallery">2 · Un grafico per ogni dato registrabile</h2>
+  <p class="lead">Lo stile (A/B) si cambia dall'interruttore in alto. Tutti i grafici usano solo linee, aree, barre, rettangoli e cerchi: realizzabili in Compose Canvas.</p>
+  <div class="row" id="gallerySlot"></div>
+
+  <h2 id="screens">3 · Schermata «Andamento» (per Persona)</h2>
+  <p class="lead">Due impostazioni possibili: <b>Layout 1</b> una metrica alla volta con tab (clicca le tab) · <b>Layout 2</b> feed verticale di card compatte.</p>
+  <div class="row" id="screensSlot"></div>
+
+  <div class="how"><b>Come scegliere:</b> es. <span class="pick">Card B · Layout 1</span> (puoi mescolare: «card B, tile C in dashboard, layout 2»).
+  Indica anche se vuoi tenere tutti e 6 i grafici o toglierne qualcuno. Poi aggiorno il piano e porto in Kotlin.</div>
+</main>
+
+<script>
+/* ---------- Utility e dati finti (deterministici) ---------- */
+let UID = 0; const CH = {};
+const it = (n, d = 1) => n.toLocaleString('it-IT', {minimumFractionDigits: d, maximumFractionDigits: d});
+const DAY = 864e5, END = new Date(2026, 11, 26, 12).getTime();
+const fd = t => new Date(t).toLocaleDateString('it-IT', {day: '2-digit', month: '2-digit'});
+const fdt = t => new Date(t).toLocaleString('it-IT', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
+const WD = ['D','L','M','M','G','V','S'], WDL = ['Dom','Lun','Mar','Mer','Gio','Ven','Sab'];
+const rng = s => () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296;
+
+const rw = rng(7), WEIGHT = [];
+for (let d = 180; d >= 0; d -= 3) { const k = (180 - d) / 180; WEIGHT.push({t: END - d * DAY, v: +(3.2 + 4.2 * k - 0.6 * k * k + (rw() - .5) * .08).toFixed(2)}); }
+const rt = rng(11), HRS = [7, 13, 19, 23], TEMP = [];
+for (let d = 6; d >= 0; d--) HRS.forEach((h, i) => {
+  const day = 6 - d; let v = 36.8 + (rt() - .5) * .4;
+  if (day === 3) v = [37.8, 38.4, 38.6, 38.1][i];
+  if (day === 4) v = [37.6, 37.2, 36.9, 36.8][i];
+  TEMP.push({t: END - d * DAY + (h - 12) * 36e5, v: +v.toFixed(1)});
+});
+const rd = rng(5), DIAPER = [], MEAL = [], SLEEP = [];
+for (let d = 6; d >= 0; d--) {
+  const t = END - d * DAY, w = WD[new Date(t).getDay()], wl = WDL[new Date(t).getDay()];
+  DIAPER.push({lab: w, vals: [5 + Math.floor(rd() * 4), 1 + Math.floor(rd() * 3), Math.floor(rd() * 2)], full: wl});
+  MEAL.push({lab: w, vals: [4 + Math.floor(rd() * 3), 1 + Math.floor(rd() * 3), Math.floor(rd() * 3)], full: wl});
+  SLEEP.push({lab: wl, nightEnd: 6 + rd() * 1.2, nightStart: 20 + rd() * 1.4, naps: [[9.5 + rd(), 1 + rd() * .5], [14 + rd(), 1.2 + rd() * .6]]});
+}
+
+/* ---------- Grafici (SVG) ---------- */
+function lineChart(pts, o = {}) {
+  const w = o.w || 340, h = o.h || 170, ticks = o.ticks || 4, fmt = o.fmt || (v => it(v));
+  const id = 'c' + UID++, L = 34, R = 10, T = 10, B = 22;
+  let {yMin, yMax} = o;
+  const t0 = pts[0].t, t1 = pts[pts.length - 1].t;
+  if (yMin == null) { const mn = Math.min(...pts.map(p => p.v)), mx = Math.max(...pts.map(p => p.v)), pad = (mx - mn || 1) * .15;
+    yMin = Math.floor((mn - pad) * 2) / 2; yMax = Math.ceil((mx + pad) * 2) / 2; }
+  const X = t => L + (t - t0) / (t1 - t0 || 1) * (w - L - R), Y = v => T + (1 - (v - yMin) / (yMax - yMin)) * (h - T - B);
+  const P = pts.map(p => ({x: X(p.t), y: Y(p.v), label: o.tip ? o.tip(p) : ''}));
+  CH[id] = {w, h, pts: P};
+  let bands = '', g = '', ax = '';
+  (o.bands || []).forEach(b => { bands += '<rect class="bnd' + b.c + '" x="' + L + '" y="' + Y(b.to) + '" width="' + (w - L - R) + '" height="' + (Y(b.from) - Y(b.to)) + '"/>'
+    + '<text x="' + (w - R - 4) + '" y="' + (Y(b.to) + 11) + '" text-anchor="end" class="ax" style="font-size:9px">' + b.l + '</text>'; });
+  for (let i = 0; i <= ticks; i++) { const v = yMin + (yMax - yMin) * i / ticks, y = Y(v);
+    g += '<line x1="' + L + '" x2="' + (w - R) + '" y1="' + y + '" y2="' + y + '" class="gr"/>';
+    ax += '<text x="' + (L - 6) + '" y="' + (y + 3) + '" text-anchor="end" class="ax">' + fmt(v) + '</text>'; }
+  for (let i = 0; i < 4; i++) { const t = t0 + (t1 - t0) * i / 3;
+    ax += '<text x="' + X(t) + '" y="' + (h - 6) + '" text-anchor="' + (i === 0 ? 'start' : i === 3 ? 'end' : 'middle') + '" class="ax">' + fd(t) + '</text>'; }
+  const line = P.map((p, i) => (i ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1)).join(' ');
+  const area = line + ' L' + P[P.length - 1].x + ' ' + (h - B) + ' L' + P[0].x + ' ' + (h - B) + ' Z';
+  return '<div class="chartwrap"><svg viewBox="0 0 ' + w + ' ' + h + '" data-ch="' + id + '"><defs><linearGradient id="' + id + 'g" x1="0" y1="0" x2="0" y2="1">'
+    + '<stop offset="0" style="stop-color:var(--main);stop-opacity:.35"/><stop offset="1" style="stop-color:var(--main);stop-opacity:0"/></linearGradient></defs>'
+    + bands + g + ax + '<path d="' + area + '" fill="url(#' + id + 'g)"/><path d="' + line + '" class="ln"/>'
+    + '<line class="vl" y1="' + T + '" y2="' + (h - B) + '"/><circle class="mk" r="5"/></svg><div class="tip"></div></div>';
+}
+
+function barChart(days, o = {}) {
+  const w = o.w || 340, h = o.h || 150, id = 'c' + UID++, L = 26, R = 8, T = 10, B = 22;
+  const max = Math.ceil(Math.max(...days.map(d => d.vals.reduce((a, b) => a + b, 0))) / 4) * 4;
+  const Y = v => T + (1 - v / max) * (h - T - B), slot = (w - L - R) / days.length, bw = slot * .56;
+  let g = '', ax = '', bars = ''; const P = [];
+  for (let i = 0; i <= 2; i++) { const v = max * i / 2, y = Y(v);
+    g += '<line x1="' + L + '" x2="' + (w - R) + '" y1="' + y + '" y2="' + y + '" class="gr"/><text x="' + (L - 6) + '" y="' + (y + 3) + '" text-anchor="end" class="ax">' + v + '</text>'; }
+  days.forEach((d, i) => { const x = L + slot * i + (slot - bw) / 2; let acc = 0;
+    d.vals.forEach((v, k) => { if (!v) return; const y1 = Y(acc + v), y0 = Y(acc);
+      bars += '<rect class="s' + (k + 1) + '" x="' + x + '" y="' + y1 + '" width="' + bw + '" height="' + Math.max(0, y0 - y1 - 1) + '" rx="3"/>'; acc += v; });
+    ax += '<text x="' + (x + bw / 2) + '" y="' + (h - 6) + '" text-anchor="middle" class="ax">' + d.lab + '</text>';
+    P.push({x: x + bw / 2, y: Y(acc), label: d.full + ' · ' + d.vals.map((v, k) => v + ' ' + o.names[k]).join(', ')}); });
+  CH[id] = {w, h, pts: P};
+  return '<div class="chartwrap"><svg viewBox="0 0 ' + w + ' ' + h + '" data-ch="' + id + '">' + g + bars + ax
+    + '<circle class="mk" r="0"/><line class="vl" y1="0" y2="0"/></svg><div class="tip"></div></div>'
+    + '<div class="legend">' + o.names.map((n, k) => '<span><i style="background:var(--s' + (k + 1) + ')"></i>' + n + '</span>').join('') + '</div>';
+}
+
+function sleepChart(o = {}) {
+  const w = o.w || 340, rh = 17, h = SLEEP.length * rh + 24, L = 34, R = 44, X = hh => L + hh / 24 * (w - L - R);
+  let s = '';
+  [0, 6, 12, 18, 24].forEach(hh => { s += '<line x1="' + X(hh) + '" x2="' + X(hh) + '" y1="2" y2="' + (h - 18) + '" class="gr"/><text x="' + X(hh) + '" y="' + (h - 5) + '" text-anchor="middle" class="ax">' + hh + '</text>'; });
+  SLEEP.forEach((d, i) => { const y = 4 + i * rh; let tot = d.nightEnd + (24 - d.nightStart);
+    s += '<text x="' + (L - 6) + '" y="' + (y + 10) + '" text-anchor="end" class="ax">' + d.lab + '</text>'
+      + '<rect class="s3" x="' + X(0) + '" y="' + y + '" width="' + (X(d.nightEnd) - X(0)) + '" height="12" rx="4"/>'
+      + '<rect class="s3" x="' + X(d.nightStart) + '" y="' + y + '" width="' + (X(24) - X(d.nightStart)) + '" height="12" rx="4"/>';
+    d.naps.forEach(n => { tot += n[1]; s += '<rect class="s1" x="' + X(n[0]) + '" y="' + y + '" width="' + (X(n[0] + n[1]) - X(n[0])) + '" height="12" rx="4"/>'; });
+    s += '<text x="' + (w - R + 6) + '" y="' + (y + 10) + '" class="ax">' + Math.floor(Math.round(tot * 60) / 60) + ' h ' + String(Math.round(tot * 60) % 60).padStart(2, '0') + '</text>'; });
+  return '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:auto">' + s + '</svg>'
+    + '<div class="legend"><span><i style="background:var(--s3)"></i>Notte</span><span><i style="background:var(--s1)"></i>Pisolini</span></div>';
+}
+
+function adherence() {
+  const st = ['ok','ok','ok','ok','ok','skip','ok','ok','ok','ok','miss','ok','ok','ok','ok','ok','ok','ok','ok','fut','fut'];
+  return '<div class="dots">' + st.map((c, i) => '<div class="' + c + '">' + (c === 'ok' ? '✓' : c === 'skip' ? '–' : c === 'miss' ? '!' : i - 18) + '</div>').join('') + '</div>'
+    + '<div class="legend"><span><i style="background:#6FD9A8"></i>Presa</span><span><i style="background:#FFC266"></i>Saltata</span><span><i style="background:#FF8A8A"></i>Non registrata</span></div>';
+}
+
+function spark(vals, bars) {
+  const w = 140, h = 36, mn = Math.min(...vals), mx = Math.max(...vals), X = i => i / (vals.length - 1) * w, Y = v => h - 4 - (v - mn) / (mx - mn || 1) * (h - 8);
+  if (bars) { const bw = w / vals.length * .6; return '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none">' + vals.map((v, i) => '<rect class="spb" rx="2" x="' + (i * w / vals.length + 2) + '" y="' + Y(v) + '" width="' + bw + '" height="' + (h - Y(v)) + '"/>').join('') + '</svg>'; }
+  return '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none"><path class="sp" d="' + vals.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join(' ') + '"/></svg>';
+}
+
+/* ---------- Card ---------- */
+function weightCard(s, o = {}) {
+  const days = o.days || 90;
+  return '<div class="cc s' + s + (o.compact ? ' compact' : '') + '" data-k="weight" data-days="' + days + '" data-w="' + (o.w || 340) + '" data-h="' + (o.h || 170) + '">'
+    + '<div class="ch"><div><div class="kind">Peso · Vicky</div><div class="big" data-big></div><span class="chip" data-delta></span></div>'
+    + '<div class="seg2">' + [[30, '30 g'], [90, '90 g'], [180, 'Tutto']].map(p => '<button data-days="' + p[0] + '" class="' + (p[0] === days ? 'on' : '') + '">' + p[1] + '</button>').join('') + '</div></div>'
+    + '<div data-slot></div></div>';
+}
+function fillWeight(card) {
+  const days = +card.dataset.days, pts = WEIGHT.filter(p => p.t >= END - days * DAY), last = pts[pts.length - 1], first = pts[0], d = last.v - first.v;
+  card.querySelector('[data-big]').innerHTML = it(last.v, 1) + ' <small>kg</small>';
+  card.querySelector('[data-delta]').textContent = (d >= 0 ? '+' : '−') + it(Math.abs(d), 1) + ' kg · ' + (days === 180 ? 'da inizio' : days + ' gg');
+  card.querySelector('[data-slot]').innerHTML = lineChart(pts, {w: +card.dataset.w, h: +card.dataset.h, fmt: v => it(v, 1), tip: p => fd(p.t) + ' · ' + it(p.v, 2) + ' kg'});
+  card.querySelectorAll('.seg2 button').forEach(b => b.classList.toggle('on', +b.dataset.days === days));
+}
+
+function metric(k, o = {}) { // card statiche
+  const w = o.w || 340, h = o.h;
+  if (k === 'temp') return {kind: 'Temperatura · Vicky', big: it(TEMP[TEMP.length - 1].v) + ' <small>°C</small>', chip: 'ultimi 7 gg · max 38,6 °C',
+    body: lineChart(TEMP, {w, h: h || 170, yMin: 36, yMax: 39, ticks: 3, fmt: v => it(v, 0), tip: p => fdt(p.t) + ' · ' + it(p.v) + ' °C',
+      bands: [{from: 36.1, to: 37.5, c: 1, l: 'normale'}, {from: 37.5, to: 38, c: 2, l: 'febbricola'}, {from: 38, to: 39, c: 3, l: 'febbre'}]})};
+  if (k === 'diaper') return {kind: 'Pannolini · Vicky', big: '7 <small>oggi</small>', chip: 'media 8,1 al giorno', body: barChart(DIAPER, {w, h: h || 150, names: ['Pipì', 'Pupù', 'Entrambi']})};
+  if (k === 'meal') return {kind: 'Pasti · Vicky', big: '8 <small>oggi</small>', chip: 'seno 5,2 · formula 1,8 al giorno', body: barChart(MEAL, {w, h: h || 150, names: ['Seno', 'Formula', 'Solido']})};
+  if (k === 'sleep') return {kind: 'Sonno · Vicky', big: '13 h 20', chip: 'media 13 h 05 al giorno', body: sleepChart({w})};
+  return {kind: 'Terapia · Antibiotico', big: '89 <small>%</small>', chip: '17 di 19 dosi', body: adherence()};
+}
+function card(s, k, o = {}) {
+  if (k === 'weight') return weightCard(s, o);
+  const m = metric(k, o);
+  return '<div class="cc s' + s + (o.compact ? ' compact' : '') + '"><div class="ch"><div><div class="kind">' + m.kind + '</div><div class="big">' + m.big + '</div><span class="chip">' + m.chip + '</span></div></div>' + m.body + '</div>';
+}
+const STATS = {
+  weight: [['Ultimo', '6,8 kg'], ['Da nascita', '+3,6 kg'], ['Media/sett.', '+155 g']],
+  temp: [['Ultima', '36,8 °C'], ['Massima', '38,6 °C'], ['≥ 38 °C', '3 letture']],
+  diaper: [['Oggi', '7'], ['Media', '8,1'], ['Pupù/giorno', '2,3']],
+  meal: [['Oggi', '8'], ['Seno/giorno', '5,2'], ['Formula/giorno', '1,8']],
+  sleep: [['Ieri', '13 h 20'], ['Media', '13 h 05'], ['Risvegli/notte', '2']],
+  therapy: [['Aderenza', '89 %'], ['Saltate', '1'], ['Non registrate', '1']]
+};
+const ROWS = {
+  weight: [['26/12 · 6,8 kg', 'da papà'], ['23/12 · 6,7 kg', 'da mamma'], ['20/12 · 6,6 kg', 'da papà']],
+  temp: [['26/12 07:10 · 36,8 °C', 'ascellare'], ['25/12 23:05 · 36,9 °C', 'ascellare'], ['25/12 19:00 · 37,2 °C', 'ascellare']],
+  diaper: [['26/12 11:40', 'pipì'], ['26/12 09:15', 'pupù'], ['26/12 06:50', 'entrambi']],
+  meal: [['26/12 11:00', 'seno'], ['26/12 08:30', 'formula 120 ml'], ['26/12 05:45', 'seno']],
+  sleep: [['25/12 20:40 → 06:25', '9 h 45'], ['25/12 14:10 → 15:40', '1 h 30'], ['25/12 09:40 → 10:35', '55 min']],
+  therapy: [['26/12 08:00 · Amoxicillina', 'presa'], ['25/12 20:00 · Amoxicillina', 'presa'], ['25/12 08:00 · Amoxicillina', 'saltata']]
+};
+const NAMES = {weight: 'Peso', temp: 'Temp.', diaper: 'Pannolini', meal: 'Pasti', sleep: 'Sonno', therapy: 'Terapia'};
+function detail(s, k) {
+  return card(s, k, {w: 260, h: 150, days: 90}) + '<div class="stats">' + STATS[k].map(x => '<div class="stat"><b>' + x[0 + 1] + '</b><span>' + x[0] + '</span></div>').join('') + '</div>'
+    + '<div class="list">' + ROWS[k].map(r => '<div><b>' + r[0] + '</b><span>' + r[1] + '</span></div>').join('') + '</div>';
+}
+
+/* ---------- Composizione pagina ---------- */
+const sbar = '<div class="sbar"><span>14:02</span><span>▲ ◖ ▮</span></div>';
+function tile(icon, kind, big, unit, delta, cls, sp) {
+  return '<div class="tile"><div class="tk"><span class="ti">' + icon + '</span>' + kind + '</div><div class="tb">' + big + ' <small>' + unit + '</small></div><div class="td ' + cls + '">' + delta + '</div>' + sp + '</div>';
+}
+function renderCards() {
+  const wv = WEIGHT.slice(-12).map(p => p.v), tv = TEMP.slice(-12).map(p => p.v);
+  document.getElementById('cardStyles').innerHTML =
+    '<div><div class="cap"><b>A · Soft Card</b> — card chiara/scura, linea sky, controllo periodo tonal</div>' + weightCard('a') + '</div>'
+    + '<div><div class="cap"><b>B · Brand Gradient</b> — gradient del logo, linea bianca, controllo "glass" (coerente coi widget)</div>' + weightCard('b') + '</div>'
+    + '<div><div class="cap"><b>C · Tile compatti</b> — per Dashboard; tap → schermata Andamento</div><div class="tiles">'
+    + tile('⚖️', 'Peso', '6,8', 'kg', '▲ +0,6 kg · 30 gg', '', spark(wv))
+    + tile('🌡️', 'Temp.', '36,8', '°C', 'ok · max 38,6', 'nt', spark(tv))
+    + tile('🧷', 'Pannolini', '7', 'oggi', '▼ −1 vs media', 'dn', spark(DIAPER.map(d => d.vals.reduce((a, b) => a + b, 0)), true))
+    + tile('😴', 'Sonno', '13h20', 'ieri', '▲ +15 min', '', spark([12.5, 13, 12.8, 13.4, 13.1, 13.2, 13.3])) + '</div></div>';
+}
+function renderGallery(s) {
+  document.getElementById('gallerySlot').innerHTML = ['weight', 'temp', 'diaper', 'meal', 'sleep', 'therapy'].map(k => '<div>' + card(s, k) + '</div>').join('');
+}
+function renderScreens(s) {
+  const tabs = ['weight', 'temp', 'diaper', 'meal', 'sleep', 'therapy'];
+  const l1 = '<div class="phone-wrap"><div class="cap"><b>Layout 1</b> · una metrica alla volta</div><div class="phone">' + sbar
+    + '<div class="appbar"><div class="x">←</div><div class="ttl">Andamento</div><div class="who"><i>V</i>Vicky ▾</div></div>'
+    + '<div class="tabs" id="tabs">' + tabs.map((k, i) => '<button data-k="' + k + '" class="' + (i === 0 ? 'on' : '') + '">' + NAMES[k] + '</button>').join('') + '</div>'
+    + '<div class="pbody" id="detailSlot">' + detail(s, 'weight') + '</div></div></div>';
+  const l2 = '<div class="phone-wrap"><div class="cap"><b>Layout 2</b> · feed di card</div><div class="phone">' + sbar
+    + '<div class="appbar"><div class="x">←</div><div class="ttl">Andamento</div><div class="who"><i>V</i>Vicky ▾</div></div>'
+    + '<div class="pbody">' + weightCard(s, {w: 260, h: 110, compact: true, days: 30}) + card(s, 'temp', {w: 260, h: 110, compact: true}) + card(s, 'diaper', {w: 260, h: 100, compact: true}) + '</div></div></div>';
+  document.getElementById('screensSlot').innerHTML = l1 + l2;
+}
+let STYLE = 'b';
+function renderStyled() { renderGallery(STYLE); renderScreens(STYLE); initCards(); }
+function initCards() {
+  document.querySelectorAll('.cc[data-k=weight]').forEach(fillWeight);
+  document.querySelectorAll('svg[data-ch]').forEach(s => setSel(s, CH[s.dataset.ch].pts.length - 1));
+}
+
+/* ---------- Interazioni ---------- */
+function setSel(svg, i) {
+  const c = CH[svg.dataset.ch], p = c.pts[i], mk = svg.querySelector('.mk'), vl = svg.querySelector('.vl'), tip = svg.parentElement.querySelector('.tip');
+  mk.setAttribute('cx', p.x); mk.setAttribute('cy', p.y); mk.setAttribute('r', svg.querySelector('.ln') ? 5 : 0);
+  if (svg.querySelector('.ln')) { vl.setAttribute('x1', p.x); vl.setAttribute('x2', p.x); }
+  tip.textContent = p.label; tip.style.left = Math.min(78, Math.max(22, p.x / c.w * 100)) + '%'; tip.style.top = (p.y / c.h * 100) + '%';
+}
+document.addEventListener('pointermove', e => {
+  const s = e.target.closest && e.target.closest('svg[data-ch]'); if (!s) return;
+  const c = CH[s.dataset.ch], r = s.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * c.w;
+  let b = 0, bd = 1e9; c.pts.forEach((p, i) => { const d = Math.abs(p.x - x); if (d < bd) { bd = d; b = i; } });
+  setSel(s, b);
+});
+document.addEventListener('click', e => {
+  const pb = e.target.closest('.seg2 button');
+  if (pb) { const card = pb.closest('.cc'); card.dataset.days = pb.dataset.days; fillWeight(card); setSel(card.querySelector('svg[data-ch]'), CH[card.querySelector('svg[data-ch]').dataset.ch].pts.length - 1); return; }
+  const tb = e.target.closest('#tabs button');
+  if (tb) { document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b === tb)); document.getElementById('detailSlot').innerHTML = detail(STYLE, tb.dataset.k); initCards(); }
+});
+document.getElementById('themeSeg').addEventListener('click', e => { const t = e.target.dataset.t; if (!t) return; document.documentElement.dataset.theme = t; [...e.currentTarget.children].forEach(b => b.classList.toggle('on', b === e.target)); });
+document.getElementById('styleSeg').addEventListener('click', e => { const s = e.target.dataset.s; if (!s) return; STYLE = s; [...e.currentTarget.querySelectorAll('button')].forEach(b => b.classList.toggle('on', b === e.target)); renderStyled(); });
+
+if (location.search.includes('dark')) document.documentElement.dataset.theme = 'dark';
+renderCards(); renderStyled();
+</script>
+</body>
+</html>

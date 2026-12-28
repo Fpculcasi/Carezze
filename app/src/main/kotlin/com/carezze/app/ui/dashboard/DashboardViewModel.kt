@@ -43,8 +43,7 @@ class DashboardViewModel
                         Log.e("DashboardViewModel", "observePersons error", e)
                         emit(emptyList())
                     }
-                }
-                ?.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+                }?.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
                 ?: MutableStateFlow(emptyList())
 
         val selectedPersonId = MutableStateFlow<String?>(null)
@@ -57,8 +56,7 @@ class DashboardViewModel
                     if (personList.isEmpty()) return@flatMapLatest flowOf(emptyMap())
                     val flows = personList.map { p -> observePersonColor(p.id).map { idx -> p.id to idx } }
                     combine(flows) { pairs -> pairs.associate { it } }
-                }
-                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+                }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
         val filteredPersons: StateFlow<List<Person>> =
             combine(persons, selectedPersonId, searchQuery) { personList, selectedId, query ->
@@ -72,20 +70,21 @@ class DashboardViewModel
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
         val recentLogs: StateFlow<List<ActivityLog>> =
-            filteredPersons.flatMapLatest { relevant ->
-                if (relevant.isEmpty()) return@flatMapLatest flowOf(emptyList())
-                val from = Instant.now().minus(7, ChronoUnit.DAYS)
-                val to = Instant.now()
-                val flows = relevant.map { observeActivityLogs(it.id, from, to) }
-                if (flows.size == 1) {
-                    flows[0]
-                } else {
-                    combine(flows) { arrays -> arrays.flatMap { it }.sortedByDescending { it.timestamp } }
-                }
-            }.catch { e ->
-                Log.e("DashboardViewModel", "recentLogs error", e)
-                emit(emptyList())
-            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+            filteredPersons
+                .flatMapLatest { relevant ->
+                    if (relevant.isEmpty()) return@flatMapLatest flowOf(emptyList())
+                    val from = Instant.now().minus(7, ChronoUnit.DAYS)
+                    val to = Instant.now()
+                    val flows = relevant.map { observeActivityLogs(it.id, from, to) }
+                    if (flows.size == 1) {
+                        flows[0]
+                    } else {
+                        combine(flows) { arrays -> arrays.flatMap { it }.sortedByDescending { it.timestamp } }
+                    }
+                }.catch { e ->
+                    Log.e("DashboardViewModel", "recentLogs error", e)
+                    emit(emptyList())
+                }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
         fun selectPerson(id: String?) {
             selectedPersonId.value = id

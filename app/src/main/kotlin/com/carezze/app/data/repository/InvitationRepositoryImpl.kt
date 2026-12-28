@@ -3,6 +3,7 @@ package com.fpculcasi.carezze.data.repository
 import com.fpculcasi.carezze.domain.model.Invitation
 import com.fpculcasi.carezze.domain.model.InvitationType
 import com.fpculcasi.carezze.domain.repository.InvitationRepository
+import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -172,8 +173,11 @@ class InvitationRepositoryImpl
                 InvitationType.THERAPY -> {
                     requireNotNull(personId) { "personId required for THERAPY invitation" }
                     val therapyRef =
-                        firestore.collection("persons").document(personId)
-                            .collection("therapies").document(targetId)
+                        firestore
+                            .collection("persons")
+                            .document(personId)
+                            .collection("therapies")
+                            .document(targetId)
                     transaction.update(
                         therapyRef,
                         mapOf(
@@ -194,53 +198,50 @@ class InvitationRepositoryImpl
             when (type) {
                 InvitationType.PERSON -> {
                     val personRef = firestore.collection("persons").document(targetId)
-                    firestore.runTransaction { tx ->
-                        tx.update(
-                            personRef,
-                            mapOf(
-                                "memberIds" to FieldValue.arrayRemove(memberUserId),
-                                "members.$memberUserId" to FieldValue.delete(),
-                            ),
-                        )
-                    }.await()
-                    val logs =
-                        firestore.collection("persons").document(targetId)
-                            .collection("activityLogs")
-                            .whereEqualTo("loggedBy", memberUserId)
-                            .get()
-                            .await()
-                    if (logs.documents.isNotEmpty()) {
-                        val batch = firestore.batch()
-                        logs.documents.forEach { batch.delete(it.reference) }
-                        batch.commit().await()
-                    }
+                    firestore
+                        .runTransaction { tx ->
+                            tx.update(
+                                personRef,
+                                mapOf(
+                                    "memberIds" to FieldValue.arrayRemove(memberUserId),
+                                    "members.$memberUserId" to FieldValue.delete(),
+                                ),
+                            )
+                        }.await()
+                    deleteLogsLoggedBy(personRef.collection("activityLogs"), memberUserId)
                 }
                 InvitationType.THERAPY -> {
                     val therapyRef =
-                        firestore.collection("persons").document(personId!!)
-                            .collection("therapies").document(targetId)
-                    firestore.runTransaction { tx ->
-                        tx.update(
-                            therapyRef,
-                            mapOf(
-                                "memberIds" to FieldValue.arrayRemove(memberUserId),
-                                "members.$memberUserId" to FieldValue.delete(),
-                            ),
-                        )
-                    }.await()
-                    val logs =
-                        firestore.collection("persons").document(personId)
-                            .collection("therapies").document(targetId)
-                            .collection("medicationLogs")
-                            .whereEqualTo("loggedBy", memberUserId)
-                            .get()
-                            .await()
-                    if (logs.documents.isNotEmpty()) {
-                        val batch = firestore.batch()
-                        logs.documents.forEach { batch.delete(it.reference) }
-                        batch.commit().await()
-                    }
+                        firestore
+                            .collection("persons")
+                            .document(personId!!)
+                            .collection("therapies")
+                            .document(targetId)
+                    firestore
+                        .runTransaction { tx ->
+                            tx.update(
+                                therapyRef,
+                                mapOf(
+                                    "memberIds" to FieldValue.arrayRemove(memberUserId),
+                                    "members.$memberUserId" to FieldValue.delete(),
+                                ),
+                            )
+                        }.await()
+                    deleteLogsLoggedBy(therapyRef.collection("medicationLogs"), memberUserId)
                 }
+            }
+        }
+
+        /** Cancella (in un batch) i log di [logs] scritti da [memberUserId]: cascade della revoca (D-07). */
+        private suspend fun deleteLogsLoggedBy(
+            logs: CollectionReference,
+            memberUserId: String,
+        ) {
+            val snapshot = logs.whereEqualTo("loggedBy", memberUserId).get().await()
+            if (snapshot.documents.isNotEmpty()) {
+                val batch = firestore.batch()
+                snapshot.documents.forEach { batch.delete(it.reference) }
+                batch.commit().await()
             }
         }
 
@@ -274,8 +275,7 @@ class InvitationRepositoryImpl
         companion object {
             private val CODE_CHARS = (('A'..'Z') + ('0'..'9')).toList()
 
-            internal fun generateCode(): String =
-                (1..8).map { CODE_CHARS.random() }.joinToString("")
+            internal fun generateCode(): String = (1..8).map { CODE_CHARS.random() }.joinToString("")
 
             internal fun validateRevokeArgs(
                 type: InvitationType,

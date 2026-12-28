@@ -18,7 +18,7 @@
 | **Navigation Compose** | 2.x | Navigazione | Graph dichiarativo, type-safe routes con Kotlin serialization |
 | **Kotlin Coroutines** | 1.x | Async | Integrazione nativa con Flow, Firestore SDK, Room |
 | **Kotlin Flow** | — | Stream dati reattivi | StateFlow nei ViewModel, cold Flow nei Repository |
-| **Glance** | 1.x | Android Widgets | API Compose-like per widget, unica soluzione moderna su Android |
+| **Glance** | `1.2.0` | Android Widgets | `androidx.glance:glance-appwidget` + `glance-material3`; API Compose-like per widget, unica soluzione moderna su Android (versione stabile verificata su Google Maven, 2026-12-26) |
 | **Coil** | 3.x | Caricamento immagini | Compose-first, lightweight |
 | **Kotlinx Serialization** | 1.x | Serializzazione JSON | Per routes type-safe e Cloud Functions payload |
 | **JUnit 5** | 5.x | Test framework | Parametrized tests, nested classes, più espressivo di JUnit 4 |

@@ -1,0 +1,6 @@
+# EXECUTE — 8.1
+- libs.versions.toml + app/build.gradle.kts: glance 1.2.0 (appwidget + material3) → `:app:compileDebugKotlin` OK (nessun conflitto Kotlin 2.4.20 / AGP 9.4.1 / BOM 2026.09). Next: provider XML + entry point + widget.
+- Creati widget/WidgetEntryPoint.kt, res/xml/*_widget_info.xml, receivers, manifest (3 receiver + WidgetConfigActivity). `:app:compileDebugKotlin` OK.
+- OSTACOLO 1: `./gradlew :app:ktlintFormat` ha riformattato ~50 file preesistenti (violazioni ktlint già presenti sul repo). Azione: `git checkout` dei file non miei, ripristino delle 2 modifiche mirate (MedicationLogDao, MedicationReminderWorker). Next: non rieseguire ktlintFormat sull'intero repo; formattare e poi ripristinare i file non di task.
+- OSTACOLO 2 (sotto soglia): unit test `picks the earliest upcoming slot today` errato (08:00 entro grace 2h = in ritardo, corretto). Test corretto (now=10:30).
+- `detekt` e `ktlintCheck` sono già rossi su main per violazioni preesistenti; verificato che nessuna riguardi widget/.

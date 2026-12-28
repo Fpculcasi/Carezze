@@ -36,7 +36,11 @@ class AuthRepositoryImpl
 
         override suspend fun signInAnonymously(): Result<User> =
             runCatching {
-                firebaseAuth.signInAnonymously().await().user?.toDomain()
+                firebaseAuth
+                    .signInAnonymously()
+                    .await()
+                    .user
+                    ?.toDomain()
                     ?: error("Anonymous sign-in returned null user")
             }
 
@@ -45,7 +49,11 @@ class AuthRepositoryImpl
             password: String,
         ): Result<User> =
             runCatching {
-                firebaseAuth.signInWithEmailAndPassword(email, password).await().user?.toDomain()
+                firebaseAuth
+                    .signInWithEmailAndPassword(email, password)
+                    .await()
+                    .user
+                    ?.toDomain()
                     ?: error("Email sign-in returned null user")
             }
 
@@ -54,8 +62,9 @@ class AuthRepositoryImpl
             password: String,
         ): Result<User> =
             runCatching {
-                val user = firebaseAuth.createUserWithEmailAndPassword(email, password).await().user
-                    ?: error("Create user returned null user")
+                val user =
+                    firebaseAuth.createUserWithEmailAndPassword(email, password).await().user
+                        ?: error("Create user returned null user")
                 user.sendEmailVerification().await()
                 user.toDomain()
             }
@@ -66,8 +75,12 @@ class AuthRepositoryImpl
         ): Result<User> =
             runCatching {
                 val credential = EmailAuthProvider.getCredential(email, password)
-                val user = firebaseAuth.currentUser?.linkWithCredential(credential)?.await()?.user
-                    ?: error("Link with email returned null user")
+                val user =
+                    firebaseAuth.currentUser
+                        ?.linkWithCredential(credential)
+                        ?.await()
+                        ?.user
+                        ?: error("Link with email returned null user")
                 user.sendEmailVerification().await()
                 user.toDomain()
             }
@@ -75,14 +88,22 @@ class AuthRepositoryImpl
         override suspend fun signInWithGoogle(idToken: String): Result<User> =
             runCatching {
                 val credential = GoogleAuthProvider.getCredential(idToken, null)
-                firebaseAuth.signInWithCredential(credential).await().user?.toDomain()
+                firebaseAuth
+                    .signInWithCredential(credential)
+                    .await()
+                    .user
+                    ?.toDomain()
                     ?: error("Google sign-in returned null user")
             }
 
         override suspend fun linkWithGoogle(idToken: String): Result<User> =
             runCatching {
                 val credential = GoogleAuthProvider.getCredential(idToken, null)
-                firebaseAuth.currentUser?.linkWithCredential(credential)?.await()?.user?.toDomain()
+                firebaseAuth.currentUser
+                    ?.linkWithCredential(credential)
+                    ?.await()
+                    ?.user
+                    ?.toDomain()
                     ?: error("Link with Google returned null user")
             }
 

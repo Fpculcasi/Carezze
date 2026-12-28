@@ -44,7 +44,8 @@ private suspend fun launchGoogleSignIn(
 ) {
     val credentialManager = CredentialManager.create(context)
     val googleIdOption =
-        GetGoogleIdOption.Builder()
+        GetGoogleIdOption
+            .Builder()
             .setFilterByAuthorizedAccounts(false)
             .setServerClientId(BuildConfig.GOOGLE_WEB_CLIENT_ID)
             .build()

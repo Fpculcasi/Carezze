@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -19,12 +20,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fpculcasi.carezze.ui.theme.CarezzeTheme
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 
 @Composable
 fun EmailVerificationScreen(
@@ -63,10 +63,11 @@ internal fun EmailVerificationContent(
         },
     ) { padding ->
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(horizontal = 24.dp),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .padding(horizontal = 24.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -115,7 +116,7 @@ internal fun EmailVerificationContent(
                 enabled = resendCooldown == 0,
             ) {
                 Text(
-                    if (resendCooldown > 0) "Rinvia (${resendCooldown}s)" else "Rinvia email di verifica"
+                    if (resendCooldown > 0) "Rinvia (${resendCooldown}s)" else "Rinvia email di verifica",
                 )
             }
         }
@@ -137,7 +138,6 @@ private fun EmailVerificationContentPreview() {
 }
 
 @PreviewLightDark
-
 @Composable
 private fun EmailVerificationCooldownPreview() {
     CarezzeTheme {
