@@ -171,7 +171,7 @@ Riferimento visivo: `work/8/8.7/mockups/index.html`. Token in `ui/theme/BrandTok
 
 ## Grafici e «Andamento» (M5.7.12–5.7.14)
 
-`ui/components/charts/` — Canvas stile B theme-aware: `ChartPalette` (`rememberChartPalette()`), `LineChart` (area, fasce, tooltip, tap/drag), `StackedBarChart(+Legend)`, `SleepTimeline`, `AdherenceDots`, `Sparkline`, `PeriodSelector`, `ChartCard`. `ui/trend/` — `TrendBuilder` (puro: dati → `TrendContent` per tab Peso/Temp./Pannolini/Pasti/Sonno/Terapia), `TrendTiles` (tile Dashboard), `TrendViewModel` + `TrendScreen` (route `Trend(personId, metric?)`), `TrendTilesViewModel` + `PersonTrendTiles` (Dashboard, solo con UNA Persona visibile). Entry: riga «Andamento» in `PersonDetailScreen`, tile in `DashboardScreen`. Dominio: `SleepSegments` (timeline sonno). Test: `TrendBuilderTest`, `TrendTilesTest`, `TrendViewModelTest`, `SleepSegmentsTest`.
+`ui/components/charts/` — Canvas stile B theme-aware: `ChartPalette` (`rememberChartPalette()`), `LineChart` (area, fasce, tooltip, tap/drag), `StackedBarChart(+Legend)`, `SleepTimeline`, `AdherenceDots`, `Sparkline`, `PeriodSelector`, `ChartCard`. `ui/trend/` — `TrendBuilder` (puro: dati → `TrendContent` per tab Peso/Temp./Pannolini/Pasti/Sonno/Terapia; periodo «Tutto» su tutte le tab, 5.7.17: sopra 90 giorni barre pannolini/pasti per settimana (somma), timeline sonno limitata agli ultimi 90 giorni, `startDate` di Tutto = più vecchio fra log e dosi), `TrendTiles` (tile Dashboard), `TrendViewModel` + `TrendScreen` (route `Trend(personId, metric?)`), `TrendTilesViewModel` + `PersonTrendTiles` (Dashboard, solo con UNA Persona visibile). Entry: riga «Andamento» in `PersonDetailScreen`, tile in `DashboardScreen`. Dominio: `SleepSegments` (timeline sonno). Test: `TrendBuilderTest`, `TrendTilesTest`, `TrendViewModelTest`, `SleepSegmentsTest`.
 
 ## Palette Persone
 
@@ -439,6 +439,6 @@ enum class InvitationType { PERSON, THERAPY }
 
 | Collection | Campi | Query |
 |---|---|---|
-| `persons/{pid}/activityLogs` | `timestamp DESC` | feed cronologico 30gg |
+| `persons/{pid}/activityLogs` | `timestamp DESC` | feed cronologico (tutto lo storico, 5.9) |
 | `persons/{pid}/therapies/{tid}/medicationLogs` | `scheduledTime DESC` | storico dosi |
 | `invitations` | `code ASC, expiresAt ASC` | lookup codice |

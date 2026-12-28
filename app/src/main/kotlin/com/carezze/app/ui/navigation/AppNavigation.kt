@@ -16,8 +16,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination
@@ -39,14 +37,14 @@ import com.fpculcasi.carezze.ui.auth.WelcomeScreen
 import com.fpculcasi.carezze.ui.dashboard.DashboardScreen
 import com.fpculcasi.carezze.ui.history.HistoryCalendarScreen
 import com.fpculcasi.carezze.ui.history.HistoryListScreen
-import com.fpculcasi.carezze.ui.person.PersonDetailScreen
-import com.fpculcasi.carezze.ui.person.PersonListScreen
-import com.fpculcasi.carezze.ui.profile.ProfileScreen
-import com.fpculcasi.carezze.ui.settings.SettingsScreen
 import com.fpculcasi.carezze.ui.invitation.GenerateInvitationScreen
 import com.fpculcasi.carezze.ui.invitation.MembersScreen
 import com.fpculcasi.carezze.ui.invitation.RedeemInvitationScreen
+import com.fpculcasi.carezze.ui.person.PersonDetailScreen
+import com.fpculcasi.carezze.ui.person.PersonListScreen
+import com.fpculcasi.carezze.ui.profile.ProfileScreen
 import com.fpculcasi.carezze.ui.settings.PrivacyDataScreen
+import com.fpculcasi.carezze.ui.settings.SettingsScreen
 import com.fpculcasi.carezze.ui.therapy.AddTherapyScreen
 import com.fpculcasi.carezze.ui.therapy.EditTherapyScreen
 import com.fpculcasi.carezze.ui.therapy.TherapyDetailScreen
@@ -82,28 +80,53 @@ import kotlinx.serialization.Serializable
 @Serializable object Settings
 
 // -- Detail screen routes (inner NavHost, bottom bar hidden) --
-@Serializable data class PersonDetail(val personId: String)
+@Serializable data class PersonDetail(
+    val personId: String,
+)
 
-@Serializable data class AddTherapy(val personId: String)
+@Serializable data class AddTherapy(
+    val personId: String,
+)
 
-@Serializable data class TherapyDetail(val personId: String, val therapyId: String)
+@Serializable data class TherapyDetail(
+    val personId: String,
+    val therapyId: String,
+)
 
-@Serializable data class EditTherapy(val personId: String, val therapyId: String)
+@Serializable data class EditTherapy(
+    val personId: String,
+    val therapyId: String,
+)
 
-@Serializable data class TherapyLog(val personId: String, val therapyId: String)
+@Serializable data class TherapyLog(
+    val personId: String,
+    val therapyId: String,
+)
 
-@Serializable data class HistoryList(val personId: String)
+@Serializable data class HistoryList(
+    val personId: String,
+)
 
-@Serializable data class HistoryCalendar(val personId: String)
+@Serializable data class HistoryCalendar(
+    val personId: String,
+)
 
 /** Schermata «Andamento»; [metric] = nome di `TrendMetric` da mostrare all'apertura (default Peso). */
-@Serializable data class Trend(val personId: String, val metric: String? = null)
+@Serializable data class Trend(
+    val personId: String,
+    val metric: String? = null,
+)
 
-@Serializable data class GenerateInvitation(val personId: String, val personName: String)
+@Serializable data class GenerateInvitation(
+    val personId: String,
+    val personName: String,
+)
 
 @Serializable object RedeemInvitation
 
-@Serializable data class Members(val personId: String)
+@Serializable data class Members(
+    val personId: String,
+)
 
 @Serializable object PrivacyData
 
@@ -396,12 +419,8 @@ fun MainScreen(
                 RedeemInvitationScreen(onNavigateBack = { navController.popBackStack() })
             }
 
-            composable<Members> { backStackEntry ->
-                val route = backStackEntry.toRoute<Members>()
-                MembersScreen(
-                    personId = route.personId,
-                    onNavigateBack = { navController.popBackStack() },
-                )
+            composable<Members> {
+                MembersScreen(onNavigateBack = { navController.popBackStack() })
             }
 
             composable<AddTherapy> { backStackEntry ->

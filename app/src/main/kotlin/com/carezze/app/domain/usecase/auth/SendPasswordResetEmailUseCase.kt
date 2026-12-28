@@ -8,6 +8,5 @@ class SendPasswordResetEmailUseCase
     constructor(
         private val authRepository: AuthRepository,
     ) {
-        suspend operator fun invoke(email: String): Result<Unit> =
-            authRepository.sendPasswordResetEmail(email)
+        suspend operator fun invoke(email: String): Result<Unit> = authRepository.sendPasswordResetEmail(email)
     }

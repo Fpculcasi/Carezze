@@ -179,7 +179,11 @@ private fun WidgetConfigScreen(
                     title = stringResource(R.string.widget_config_person_title),
                     subtitle =
                         stringResource(
-                            if (kind.needsTherapy) R.string.widget_config_person_sub_therapy else R.string.widget_config_person_sub_log,
+                            if (kind.needsTherapy) {
+                                R.string.widget_config_person_sub_therapy
+                            } else {
+                                R.string.widget_config_person_sub_log
+                            },
                         ),
                 )
                 SelectionList(

@@ -17,8 +17,15 @@ import javax.inject.Inject
 
 sealed interface GenerateInvitationUiState {
     data object Loading : GenerateInvitationUiState
-    data class Success(val invitation: Invitation, val qrBitmap: Bitmap) : GenerateInvitationUiState
-    data class Error(val message: String) : GenerateInvitationUiState
+
+    data class Success(
+        val invitation: Invitation,
+        val qrBitmap: Bitmap,
+    ) : GenerateInvitationUiState
+
+    data class Error(
+        val message: String,
+    ) : GenerateInvitationUiState
 }
 
 @HiltViewModel
@@ -41,10 +48,11 @@ class GenerateInvitationViewModel
         }
 
         fun generateInvitation() {
-            val user = authRepository.currentUser ?: run {
-                _uiState.value = GenerateInvitationUiState.Error("Accesso richiesto per condividere")
-                return
-            }
+            val user =
+                authRepository.currentUser ?: run {
+                    _uiState.value = GenerateInvitationUiState.Error("Accesso richiesto per condividere")
+                    return
+                }
             _uiState.value = GenerateInvitationUiState.Loading
             viewModelScope.launch {
                 generateInvitationUseCase(

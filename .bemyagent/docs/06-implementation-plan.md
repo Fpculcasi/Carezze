@@ -187,6 +187,7 @@ Progress shown as bar, calendar, and remaining dose counter.
 | 5.6 | UI: Storico Calendario (vista mensile + dettaglio giorno) | done |
 | 5.7 | Filtro Dashboard per singola Persona | done |
 | 5.8 | Test unitari: Use Cases log attività (TDD) | done |
+| 5.9 | Storico lista/calendario senza finestra 30gg (`from = EPOCH`); finestra torna come limite free in D-18 | done |
 
 **Git commit message (proposta):**
 ```
@@ -256,6 +257,7 @@ card and feed view. History shows 30 days in list or calendar mode.
 | 5.7.14 | Dashboard: tile compatti con sparkline (ultimo valore + trend) che aprono «Andamento» | done (`PersonTrendTiles`, solo con una Persona visibile) |
 | 5.7.15 | Variante CHIARA del gradient (richiesta utente): con tema chiaro card/hero/widget usano un gradient chiaro (sky→lavanda) con testo navy; con tema scuro resta navy→indigo con testo bianco. Token "su gradient" dipendenti dal tema (`BrandTheme.colors`), widget con `ColorProvider(day, night)` + drawable chiaro; da applicare prima dei grafici (5.7.12) | done in codice (compila, lint ok; verifica device parziale: Home chiara OK, resto in 5.7.3 — telefono ribloccato) |
 | 5.7.16 | Preferenza tema Sistema/Chiaro/Scuro in Impostazioni: `ThemeMode` + `ThemePreferenceStore` (DataStore locale, già in uso), `CarezzeTheme(darkTheme)` da preferenza + `LocalDarkTheme` per i componenti Brand, barre di sistema coerenti; i widget seguono sempre il tema di sistema (Glance non vede la preferenza app) | done in codice (`ThemeMode`, `ThemePreferenceStore`, selettore in Impostazioni, 2 test JVM; verifica device in 5.7.3) |
+| 5.7.17 | «Andamento»: periodo «Tutto» anche per Temp./Pannolini/Pasti/Sonno/Terapia (barre settimanali >90 gg, timeline sonno ultimi 90 gg, startDate include le dosi) | done (`TrendBuilderTest` 13/13, suite 183/0 fail; da vedere su device) |
 
 **Note:**
 - Riferimento design: `work/8/8.7/mockups/index.html` (HTML aperto nel browser; toggle chiaro/scuro). Valori colore/shape di 5.7.4 derivano da lì; in caso di conflitto con `Color.kt` prevale il logo (5.7.1)
@@ -384,6 +386,32 @@ R8 optimized release build published to internal testing.
 
 ---
 
+## Milestone 11 — Piano Free/Pro: storico 30 gg + codici
+**Goal**: storico cloud a 30 gg per Persona (TTL server-side), tetto 3 Persone, sblocco illimitato per Persona e Persone extra con codici una tantum, promossi con CTA discrete e wizard di primo avvio | **Status**: todo | Spec: [pro-tier](specs/pro-tier.md) · D-18
+
+| Task | Descrizione | Status |
+|---|---|---|
+| 11.0 | Spike: abilitare una TTL di prova su Spark, verificare disponibilità/quote (cancellazioni 20K/giorno); esito in `05-decisions` | requires-human-action |
+| 11.1 | Sync affidabile: worker che ritenta i log `ERROR`/`PENDING` (activity + medication) + test (oggi falliti 4 volte restano solo su Room, `ActivityLogRepositoryImpl.syncToFirestore`) | todo |
+| 11.2 | Sync incrementale `activityLogs` (`lastSynced` per Persona, query `timestamp > lastSynced`) + test — prerequisito di costo | todo |
+| 11.3 | Domain: `FreeTierPolicy` (30 gg, tetto 3), `Entitlement`, `ProCode`, errore `PersonLimitReached`; test JVM puri | todo |
+| 11.4 | Data: `expireAt` alla scrittura per Persone non sbloccate (ActivityLog + MedicationLog), `Person.fullHistory`; TTL in `firestore.indexes.json` | todo |
+| 11.5 | Rules + test su Emulator: `entitlements`, `proCodes`, `fullHistory` scrivibili solo dal riscatto (`getAfter()`); nuova dipendenza di test (`@firebase/rules-unit-testing`) → aggiornare `04-tech-stack.md` PRIMA; coordinarsi con 10.3 | todo |
+| 11.6 | `RedeemProCodeUseCase` + transazione (+ batch rimozione `expireAt` su `UNLOCK_HISTORY`) + test | todo |
+| 11.7 | Tetto Persone in `CreatePersonUseCase`/`RedeemInvitationUseCase` con grandfathering; invito non consumato oltre tetto + test | todo |
+| 11.8 | UI CTA: chip storico su `PersonCard` + sheet sblocco, card Impostazioni, sheet "3/3" e riga "Persone 3/3", lucchetti `PeriodSelector`, avviso unico per Persona | todo |
+| 11.9 | Wizard di primo avvio (4 step, ultimo = piano) + `onboardingDoneAt` (assorbe il backlog "onboarding") | todo |
+| 11.10 | Script admin generazione codici (`scripts/pro-codes`, Node + firebase-admin, output ignorato da git) | requires-human-action (service account) |
+| 11.11 | Migrazione tester: backfill `expireAt` con grazia di 30 gg + avviso in-app | todo |
+| 11.12 | Privacy policy/consenso: conservazione 30 gg vs illimitata (dati sanitari, art. 9 GDPR) | todo |
+| 11.13 | Deploy indici/TTL + rules su `carezze-prod` | requires-human-action |
+
+**Ordine**: 11.0 → 11.1/11.2 (affidabilità e costi, prima di vendere "backup") → 11.3 → 11.4/11.5 → 11.6/11.7 → 11.10 → 11.8/11.9 → 11.11/11.12 → 11.13. 11.8 e 11.9 sono grandi: frammentare in leaf (`11.8.x`, `11.9.x`) al THINK.
+
+**Fase 2 (non schedulata finché i codici non validano la domanda)**: pagamento in-app (Play Billing, prodotti consumabili, Blaze + validazione server) → nuovo ADR che supersede D-15.
+
+---
+
 ## Backlog (non schedulato)
 
 | Idea | Draft |
@@ -391,7 +419,7 @@ R8 optimized release build published to internal testing.
 | Export PDF/CSV per il pediatra | [drafts/export-data.md](drafts/export-data.md) |
 | Dark mode | [drafts/dark-mode.md](drafts/dark-mode.md) |
 | iOS (Flutter migration o KMP) | [drafts/ios-support.md](drafts/ios-support.md) |
-| Onboarding wizard overlay (primo avvio) | [drafts/onboarding-wizard.md](drafts/onboarding-wizard.md) |
+| Onboarding wizard overlay (primo avvio) | assorbito da M11.9 ([specs/pro-tier.md](specs/pro-tier.md)) |
 | Snooze notifica farmaco | [drafts/notification-snooze.md](drafts/notification-snooze.md) |
 | Apple Sign-In (quando iOS attivo) | [drafts/apple-signin.md](drafts/apple-signin.md) |
 | Database farmaci predefiniti | [drafts/drug-database.md](drafts/drug-database.md) |

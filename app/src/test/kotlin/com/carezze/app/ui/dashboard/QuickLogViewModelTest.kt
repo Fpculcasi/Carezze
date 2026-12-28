@@ -50,7 +50,11 @@ class QuickLogViewModelTest {
         Dispatchers.setMain(testDispatcher)
         viewModel =
             QuickLogViewModel(
-                logActivity, authRepository, observeTherapies, addManualMedicationLog, logMedication,
+                logActivity,
+                authRepository,
+                observeTherapies,
+                addManualMedicationLog,
+                logMedication,
             )
     }
 

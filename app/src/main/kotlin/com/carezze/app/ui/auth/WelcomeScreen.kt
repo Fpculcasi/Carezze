@@ -31,15 +31,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fpculcasi.carezze.BuildConfig
 import com.fpculcasi.carezze.R
 import com.fpculcasi.carezze.ui.components.PillButton
-import com.fpculcasi.carezze.ui.theme.BrandTheme
 import com.fpculcasi.carezze.ui.theme.BrandShapes
+import com.fpculcasi.carezze.ui.theme.BrandTheme
 import com.fpculcasi.carezze.ui.theme.CarezzeTheme
 import com.fpculcasi.carezze.ui.theme.rememberBrandGradient
 

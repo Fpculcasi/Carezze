@@ -45,8 +45,7 @@ class PersonViewModel
                         Log.e("PersonViewModel", "observePersons error", e)
                         emit(emptyList())
                     }
-                }
-                ?.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+                }?.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
                 ?: MutableStateFlow(emptyList())
 
         val personColors: StateFlow<Map<String, Int>> =
@@ -55,8 +54,7 @@ class PersonViewModel
                     if (personList.isEmpty()) return@flatMapLatest flowOf(emptyMap())
                     val flows = personList.map { p -> observePersonColorUseCase(p.id).map { idx -> p.id to idx } }
                     combine(flows) { pairs -> pairs.associate { it } }
-                }
-                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+                }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
         fun personColorFlow(personId: String) = observePersonColorUseCase(personId)
 

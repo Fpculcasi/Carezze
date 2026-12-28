@@ -30,6 +30,11 @@ import kotlin.math.floor
 private const val RECENT_ROWS = 5
 private const val MAX_DOSE_DOTS = 28
 private const val MONTH_LABEL_STEP = 5
+private const val DAYS_PER_WEEK = 7
+
+/** Oltre questi giorni le barre diventano settimanali; la timeline del sonno mostra solo gli ultimi. */
+private const val WEEKLY_FROM_DAYS = 90
+private const val MAX_TIMELINE_DAYS = 90
 private const val FEVER_THRESHOLD_C = ChartColors.LOW_GRADE_MAX_C
 
 /**
@@ -173,10 +178,7 @@ object TrendBuilder {
         val counts = days.map { it.wet + it.dirty + it.both }
         if (counts.all { it == 0 }) return empty(kind, "Nessun pannolino registrato nel periodo")
         val today = days.last()
-        val slots =
-            days.map { day ->
-                BarSlot(c.slotLabel(day.date), c.fullLabel(day.date), listOf(day.wet, day.dirty, day.both))
-            }
+        val slots = c.barSlots(days, { it.date }) { listOf(it.wet, it.dirty, it.both) }
         val avg = counts.average()
         return TrendContent(
             kind = kind,
@@ -187,7 +189,9 @@ object TrendBuilder {
                 TrendChart.Bars(
                     slots,
                     listOf("Pipì", "Pupù", "Entrambi"),
-                    description = "Grafico dei pannolini per giorno, oggi ${counts.last()}, media ${number(avg, 1)}",
+                    description =
+                        "Grafico dei pannolini ${barsGranularity(days.size)}, " +
+                            "oggi ${counts.last()}, media ${number(avg, 1)}",
                 ),
             stats =
                 listOf(
@@ -213,10 +217,8 @@ object TrendBuilder {
         val withOther = days.any { it.other > 0 }
         val names = listOf("Seno", "Formula", "Solido") + if (withOther) listOf("Altro") else emptyList()
         val slots =
-            days.map { day ->
-                val values =
-                    listOf(day.breast, day.formula, day.solid) + if (withOther) listOf(day.other) else emptyList()
-                BarSlot(c.slotLabel(day.date), c.fullLabel(day.date), values)
+            c.barSlots(days, { it.date }) { day ->
+                listOf(day.breast, day.formula, day.solid) + if (withOther) listOf(day.other) else emptyList()
             }
         val breastAvg = days.sumOf { it.breast } / days.size.toDouble()
         val formulaAvg = days.sumOf { it.formula } / days.size.toDouble()
@@ -229,7 +231,7 @@ object TrendBuilder {
                 TrendChart.Bars(
                     slots,
                     names,
-                    description = "Grafico dei pasti per giorno, oggi ${days.last().total}",
+                    description = "Grafico dei pasti ${barsGranularity(days.size)}, oggi ${days.last().total}",
                 ),
             stats =
                 listOf(
@@ -264,7 +266,16 @@ object TrendBuilder {
                     .takeIf {
                         it.isNotEmpty()
                     }?.let { "media ${durationText(averageOf(it) { d -> d.totalHours })} al giorno" },
-            chart = TrendChart.Sleep(sleepRows(c), description = "Timeline del sonno per giorno"),
+            chart =
+                TrendChart.Sleep(
+                    sleepRows(c),
+                    description =
+                        if (perDay.size > MAX_TIMELINE_DAYS) {
+                            "Timeline del sonno, ultimi $MAX_TIMELINE_DAYS giorni"
+                        } else {
+                            "Timeline del sonno per giorno"
+                        },
+                ),
             stats =
                 listOf(
                     TrendStat("Ieri", yesterdayText),
@@ -295,7 +306,7 @@ object TrendBuilder {
     }
 
     private fun sleepRows(c: BuildContext): List<TimelineRow> {
-        val segments = SleepSegments.perDay(c.input.logs, c.startDate, c.today, c.zone)
+        val segments = SleepSegments.perDay(c.input.logs, c.startDate, c.today, c.zone).takeLast(MAX_TIMELINE_DAYS)
         return segments.mapIndexed { index, day ->
             val showLabel = c.period == ChartPeriod.WEEK || (segments.lastIndex - index) % MONTH_LABEL_STEP == 0
             val label = if (c.period == ChartPeriod.WEEK) weekdayShort(day.date.dayOfWeek) else dayText(day.date)
@@ -372,18 +383,49 @@ private class BuildContext(
             .toInstant()
             .minusMillis(1)
 
-    /** Primo giorno: per [ChartPeriod.ALL] il più vecchio fra i dati (almeno oggi). */
+    /** Primo giorno: per [ChartPeriod.ALL] il più vecchio fra log e dosi (almeno oggi). */
     val startDate: LocalDate =
-        period.startDate(today) ?: input.logs.minOfOrNull { it.timestamp.atZone(zone).toLocalDate() } ?: today
+        period.startDate(today)
+            ?: listOfNotNull(
+                input.logs.minOfOrNull { it.timestamp },
+                input.doses.minOfOrNull { it.log.scheduledTime },
+            ).minOrNull()?.atZone(zone)?.toLocalDate()
+            ?: today
     val from: Instant = startDate.atStartOfDay(zone).toInstant()
 
     fun inPeriod(time: Instant): Boolean = !time.isBefore(from)
+
+    /** Una barra per giorno; oltre [WEEKLY_FROM_DAYS] giorni una per settimana (somma), ancorata a oggi. */
+    fun <T> barSlots(
+        days: List<T>,
+        date: (T) -> LocalDate,
+        values: (T) -> List<Int>,
+    ): List<BarSlot> =
+        if (days.size <= WEEKLY_FROM_DAYS) {
+            days.map { BarSlot(slotLabel(date(it)), fullLabel(date(it)), values(it)) }
+        } else {
+            days
+                .asReversed()
+                .chunked(DAYS_PER_WEEK)
+                .asReversed()
+                .map { newestFirst ->
+                    val week = newestFirst.asReversed()
+                    val first = date(week.first())
+                    BarSlot(
+                        dayText(first),
+                        "sett. dal ${dayText(first)}",
+                        week.map(values).reduce { a, b -> a.zip(b) { x, y -> x + y } },
+                    )
+                }
+        }
 
     fun slotLabel(date: LocalDate): String =
         if (period == ChartPeriod.WEEK) weekdayNarrow(date.dayOfWeek) else date.dayOfMonth.toString()
 
     fun fullLabel(date: LocalDate): String = "${weekdayShort(date.dayOfWeek)} ${dayText(date)}"
 }
+
+private fun barsGranularity(dayCount: Int): String = if (dayCount > WEEKLY_FROM_DAYS) "per settimana" else "per giorno"
 
 private fun DoseEntry.state(now: Instant): DoseState =
     when (log.status) {

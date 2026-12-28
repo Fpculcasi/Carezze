@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Share
@@ -295,8 +294,7 @@ private fun ColorSwatch(
                     } else {
                         Modifier
                     },
-                )
-                .clickable(onClick = onClick),
+                ).clickable(onClick = onClick),
     )
 }
 
@@ -350,9 +348,15 @@ private fun PersonDetailContentPreview() {
             therapies =
                 listOf(
                     Therapy(
-                        id = "t1", personId = "1", name = "Amoxicillina", createdBy = "uid1",
-                        startDate = LocalDate.now(), duration = TherapyDuration.Fixed(7),
-                        isActive = true, members = emptyMap(), medications = emptyList(),
+                        id = "t1",
+                        personId = "1",
+                        name = "Amoxicillina",
+                        createdBy = "uid1",
+                        startDate = LocalDate.now(),
+                        duration = TherapyDuration.Fixed(7),
+                        isActive = true,
+                        members = emptyMap(),
+                        medications = emptyList(),
                     ),
                 ),
             currentColorIndex = 2,

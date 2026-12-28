@@ -60,9 +60,10 @@ fun GenerateInvitationScreen(
         },
     ) { padding ->
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(padding),
             contentAlignment = Alignment.Center,
         ) {
             when (val state = uiState) {
@@ -70,9 +71,10 @@ fun GenerateInvitationScreen(
 
                 is GenerateInvitationUiState.Success -> {
                     Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 24.dp),
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
@@ -90,9 +92,10 @@ fun GenerateInvitationScreen(
                             Image(
                                 bitmap = state.qrBitmap.asImageBitmap(),
                                 contentDescription = "QR code invito",
-                                modifier = Modifier
-                                    .size(220.dp)
-                                    .padding(16.dp),
+                                modifier =
+                                    Modifier
+                                        .size(220.dp)
+                                        .padding(16.dp),
                             )
                         }
                         Text(
@@ -106,14 +109,15 @@ fun GenerateInvitationScreen(
                         Spacer(modifier = Modifier.height(8.dp))
                         Button(
                             onClick = {
-                                val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                                    type = "text/plain"
-                                    putExtra(
-                                        Intent.EXTRA_TEXT,
-                                        "Ti invito su Carezze! Usa il codice: ${state.invitation.code}\n" +
-                                            "Apri l'app → Riscatta Invito → inserisci il codice.",
-                                    )
-                                }
+                                val shareIntent =
+                                    Intent(Intent.ACTION_SEND).apply {
+                                        type = "text/plain"
+                                        putExtra(
+                                            Intent.EXTRA_TEXT,
+                                            "Ti invito su Carezze! Usa il codice: ${state.invitation.code}\n" +
+                                                "Apri l'app → Riscatta Invito → inserisci il codice.",
+                                        )
+                                    }
                                 context.startActivity(Intent.createChooser(shareIntent, "Condividi invito"))
                             },
                             modifier = Modifier.fillMaxWidth(),

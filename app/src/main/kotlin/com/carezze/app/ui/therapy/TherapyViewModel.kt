@@ -74,8 +74,7 @@ class TherapyViewModel
                     .catch { e ->
                         Log.e("TherapyViewModel", "therapiesFor($personId) error", e)
                         emit(emptyList())
-                    }
-                    .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+                    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
             }
 
         fun logsFor(
@@ -87,8 +86,7 @@ class TherapyViewModel
                     .catch { e ->
                         Log.e("TherapyViewModel", "logsFor($personId/$therapyId) error", e)
                         emit(emptyList())
-                    }
-                    .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+                    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
             }
 
         fun progressFor(
@@ -225,15 +223,16 @@ class TherapyViewModel
                         isFixed = therapy.duration is TherapyDuration.Fixed,
                         fixedDays = (therapy.duration as? TherapyDuration.Fixed)?.days?.toString() ?: "7",
                         medications =
-                            therapy.medications.map { med ->
-                                MedicationFormState(
-                                    id = med.id,
-                                    name = med.name,
-                                    dosage = med.dosage.toString(),
-                                    dosageUnit = med.dosageUnit,
-                                    frequencyHours = med.frequencyHours,
-                                )
-                            }.ifEmpty { listOf(MedicationFormState()) },
+                            therapy.medications
+                                .map { med ->
+                                    MedicationFormState(
+                                        id = med.id,
+                                        name = med.name,
+                                        dosage = med.dosage.toString(),
+                                        dosageUnit = med.dosageUnit,
+                                        frequencyHours = med.frequencyHours,
+                                    )
+                                }.ifEmpty { listOf(MedicationFormState()) },
                     )
             }
         }

@@ -21,11 +21,11 @@ enum class TrendMetric(
         listOf(ChartPeriod.MONTH, ChartPeriod.QUARTER, ChartPeriod.HALF_YEAR, ChartPeriod.ALL),
         ChartPeriod.QUARTER,
     ),
-    TEMPERATURE("Temp.", listOf(ChartPeriod.WEEK, ChartPeriod.MONTH), ChartPeriod.WEEK),
-    DIAPER("Pannolini", listOf(ChartPeriod.WEEK, ChartPeriod.MONTH), ChartPeriod.WEEK),
-    MEAL("Pasti", listOf(ChartPeriod.WEEK, ChartPeriod.MONTH), ChartPeriod.WEEK),
-    SLEEP("Sonno", listOf(ChartPeriod.WEEK, ChartPeriod.MONTH), ChartPeriod.WEEK),
-    THERAPY("Terapia", listOf(ChartPeriod.WEEK, ChartPeriod.MONTH), ChartPeriod.MONTH),
+    TEMPERATURE("Temp.", listOf(ChartPeriod.WEEK, ChartPeriod.MONTH, ChartPeriod.ALL), ChartPeriod.WEEK),
+    DIAPER("Pannolini", listOf(ChartPeriod.WEEK, ChartPeriod.MONTH, ChartPeriod.ALL), ChartPeriod.WEEK),
+    MEAL("Pasti", listOf(ChartPeriod.WEEK, ChartPeriod.MONTH, ChartPeriod.ALL), ChartPeriod.WEEK),
+    SLEEP("Sonno", listOf(ChartPeriod.WEEK, ChartPeriod.MONTH, ChartPeriod.ALL), ChartPeriod.WEEK),
+    THERAPY("Terapia", listOf(ChartPeriod.WEEK, ChartPeriod.MONTH, ChartPeriod.ALL), ChartPeriod.MONTH),
     ;
 
     companion object {

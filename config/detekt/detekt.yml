@@ -34,6 +34,8 @@ complexity:
   CyclomaticComplexMethod:
     active: true
     threshold: 15
+    ignoreAnnotated:
+      - 'Composable'
   LongMethod:
     active: true
     threshold: 60
@@ -98,6 +100,7 @@ style:
     active: true
     ignoreAnnotated:
       - 'Preview'
+      - 'PreviewLightDark'
   MagicNumber:
     active: true
     excludes:

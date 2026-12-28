@@ -53,8 +53,7 @@ class MembersViewModel
                         currentUserId = currentUserId,
                         isOwner = person?.members?.get(currentUserId) == MemberRole.OWNER,
                     )
-                }
-                .catch { emit(MembersUiState(error = it.message)) }
+                }.catch { emit(MembersUiState(error = it.message)) }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MembersUiState())
 
         fun revokeAccess(memberUserId: String) {

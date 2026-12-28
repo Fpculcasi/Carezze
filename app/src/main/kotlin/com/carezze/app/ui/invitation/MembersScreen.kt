@@ -36,7 +36,6 @@ import com.fpculcasi.carezze.domain.model.MemberRole
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MembersScreen(
-    personId: String,
     onNavigateBack: () -> Unit,
     viewModel: MembersViewModel = hiltViewModel(),
 ) {
@@ -67,10 +66,11 @@ fun MembersScreen(
             }
         } else {
             LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .padding(horizontal = 16.dp),
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                        .padding(horizontal = 16.dp),
             ) {
                 items(uiState.members, key = { it.userId }) { member ->
                     MemberRow(

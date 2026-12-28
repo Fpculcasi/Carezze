@@ -78,7 +78,7 @@ fun HistoryListScreen(
                     .padding(padding),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("Nessun evento negli ultimi 30 giorni", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Nessun evento", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         } else {
             GroupedFeed(events = events, contentPadding = padding)
@@ -93,9 +93,11 @@ private fun GroupedFeed(
     contentPadding: PaddingValues,
 ) {
     val grouped =
-        events.groupBy { event ->
-            event.timestamp.atZone(ZoneId.systemDefault()).toLocalDate()
-        }.entries.sortedByDescending { it.key }
+        events
+            .groupBy { event ->
+                event.timestamp.atZone(ZoneId.systemDefault()).toLocalDate()
+            }.entries
+            .sortedByDescending { it.key }
 
     LazyColumn(contentPadding = contentPadding) {
         grouped.forEach { (date, dayEvents) ->
@@ -106,7 +108,8 @@ private fun GroupedFeed(
                 ) {
                     Text(
                         text =
-                            dateHeaderFormatter.format(date.atStartOfDay(ZoneId.systemDefault()).toInstant())
+                            dateHeaderFormatter
+                                .format(date.atStartOfDay(ZoneId.systemDefault()).toInstant())
                                 .replaceFirstChar { it.uppercaseChar() },
                         style = MaterialTheme.typography.labelMedium,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),

@@ -13,9 +13,16 @@ import javax.inject.Inject
 
 sealed interface RedeemInvitationUiState {
     data object Idle : RedeemInvitationUiState
+
     data object Loading : RedeemInvitationUiState
-    data class Success(val invitation: Invitation) : RedeemInvitationUiState
-    data class Error(val message: String) : RedeemInvitationUiState
+
+    data class Success(
+        val invitation: Invitation,
+    ) : RedeemInvitationUiState
+
+    data class Error(
+        val message: String,
+    ) : RedeemInvitationUiState
 }
 
 @HiltViewModel
@@ -29,10 +36,11 @@ class RedeemInvitationViewModel
         val uiState: StateFlow<RedeemInvitationUiState> = _uiState
 
         fun redeem(code: String) {
-            val user = authRepository.currentUser ?: run {
-                _uiState.value = RedeemInvitationUiState.Error("Accesso richiesto per riscattare un invito")
-                return
-            }
+            val user =
+                authRepository.currentUser ?: run {
+                    _uiState.value = RedeemInvitationUiState.Error("Accesso richiesto per riscattare un invito")
+                    return
+                }
             if (code.length != 8) {
                 _uiState.value = RedeemInvitationUiState.Error("Il codice deve essere di 8 caratteri")
                 return
@@ -44,12 +52,13 @@ class RedeemInvitationViewModel
                         _uiState.value = RedeemInvitationUiState.Success(invitation)
                     },
                     onFailure = { e ->
-                        val msg = when {
-                            e.message?.contains("already used") == true -> "Codice già utilizzato"
-                            e.message?.contains("expired") == true -> "Codice scaduto"
-                            e.message?.contains("No invitation") == true -> "Codice non trovato"
-                            else -> e.message ?: "Errore sconosciuto"
-                        }
+                        val msg =
+                            when {
+                                e.message?.contains("already used") == true -> "Codice già utilizzato"
+                                e.message?.contains("expired") == true -> "Codice scaduto"
+                                e.message?.contains("No invitation") == true -> "Codice non trovato"
+                                else -> e.message ?: "Errore sconosciuto"
+                            }
                         _uiState.value = RedeemInvitationUiState.Error(msg)
                     },
                 )

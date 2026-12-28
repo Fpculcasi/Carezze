@@ -141,7 +141,8 @@ internal fun RegisterContent(
                 },
                 label = { Text("Password") },
                 modifier = Modifier.fillMaxWidth(),
-                visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                visualTransformation =
+                    if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 singleLine = true,
                 trailingIcon = {
@@ -151,7 +152,7 @@ internal fun RegisterContent(
                     IconButton(onClick = { onTogglePasswordVisible() }) {
                         Icon(painter = painterResource(icon), contentDescription = description)
                     }
-                }
+                },
             )
 
             OutlinedTextField(
@@ -159,7 +160,8 @@ internal fun RegisterContent(
                 onValueChange = { confirmPassword = it },
                 label = { Text("Conferma password") },
                 modifier = Modifier.fillMaxWidth(),
-                visualTransformation = if (confirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                visualTransformation =
+                    if (confirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 singleLine = true,
                 trailingIcon = {
@@ -176,7 +178,7 @@ internal fun RegisterContent(
                         { Text("Le password non corrispondono") }
                     } else {
                         null
-                    }
+                    },
             )
 
             if (errorMessage != null) {
@@ -190,19 +192,20 @@ internal fun RegisterContent(
             Spacer(modifier = Modifier.height(8.dp))
 
             val primaryColor = MaterialTheme.colorScheme.primary
-            val termsText = buildAnnotatedString {
-                append("Accetto i ")
-                withLink(LinkAnnotation.Url(PRIVACY_POLICY_URL)) {
-                    withStyle(
-                        SpanStyle(
-                            color = primaryColor,
-                            textDecoration = TextDecoration.Underline,
-                        )
-                    ) {
-                        append("Termini e la Privacy Policy")
+            val termsText =
+                buildAnnotatedString {
+                    append("Accetto i ")
+                    withLink(LinkAnnotation.Url(PRIVACY_POLICY_URL)) {
+                        withStyle(
+                            SpanStyle(
+                                color = primaryColor,
+                                textDecoration = TextDecoration.Underline,
+                            ),
+                        ) {
+                            append("Termini e la Privacy Policy")
+                        }
                     }
                 }
-            }
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -214,9 +217,10 @@ internal fun RegisterContent(
                 )
                 Text(
                     text = termsText,
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        color = MaterialTheme.colorScheme.onSurface,
-                    ),
+                    style =
+                        MaterialTheme.typography.bodyMedium.copy(
+                            color = MaterialTheme.colorScheme.onSurface,
+                        ),
                 )
             }
 

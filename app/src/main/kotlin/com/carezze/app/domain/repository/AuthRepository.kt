@@ -3,6 +3,8 @@ package com.fpculcasi.carezze.domain.repository
 import com.fpculcasi.carezze.domain.model.User
 import kotlinx.coroutines.flow.Flow
 
+// Contratto unico di autenticazione (12 operazioni coese): non si spezza senza guadagno
+@Suppress("TooManyFunctions")
 interface AuthRepository {
     val currentUser: User?
 

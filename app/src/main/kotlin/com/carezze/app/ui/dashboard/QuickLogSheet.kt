@@ -593,8 +593,7 @@ private fun DiaperForm(
                 DiaperType.DIRTY to "Pupù",
                 DiaperType.BOTH to "Entrambi",
                 DiaperType.DRY to "Asciutto",
-            ).forEach {
-                    (t, label) ->
+            ).forEach { (t, label) ->
                 FilterToggle(
                     label = label,
                     selected = selected == t,

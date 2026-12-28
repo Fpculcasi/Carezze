@@ -49,10 +49,11 @@ internal fun PrivacyDataContent(onNavigateBack: () -> Unit) {
         },
     ) { padding ->
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(horizontal = 24.dp),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .padding(horizontal = 24.dp),
         ) {
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -94,9 +95,10 @@ internal fun PrivacyDataContent(onNavigateBack: () -> Unit) {
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "I dati vengono usati esclusivamente per il funzionamento dell'app. " +
-                    "Non vendiamo né condividiamo i tuoi dati con terze parti a fini commerciali. " +
-                    "I dati sono archiviati su Firebase (Google) in conformità al GDPR.",
+                text =
+                    "I dati vengono usati esclusivamente per il funzionamento dell'app. " +
+                        "Non vendiamo né condividiamo i tuoi dati con terze parti a fini commerciali. " +
+                        "I dati sono archiviati su Firebase (Google) in conformità al GDPR.",
                 style = MaterialTheme.typography.bodyMedium,
             )
 
@@ -110,8 +112,9 @@ internal fun PrivacyDataContent(onNavigateBack: () -> Unit) {
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Hai il diritto di accedere, modificare ed eliminare i tuoi dati in qualsiasi momento. " +
-                    "Puoi eliminare il tuo account dalla schermata Profilo (Art. 17 GDPR).",
+                text =
+                    "Hai il diritto di accedere, modificare ed eliminare i tuoi dati in qualsiasi momento. " +
+                        "Puoi eliminare il tuo account dalla schermata Profilo (Art. 17 GDPR).",
                 style = MaterialTheme.typography.bodyMedium,
             )
 
@@ -120,7 +123,7 @@ internal fun PrivacyDataContent(onNavigateBack: () -> Unit) {
             Button(
                 onClick = {
                     context.startActivity(
-                        Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL))
+                        Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL)),
                     )
                 },
             ) {

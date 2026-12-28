@@ -24,9 +24,10 @@ const val EXTRA_THERAPY_ID = "therapy_id"
 
 @AndroidEntryPoint
 class CarezzeMessagingService : FirebaseMessagingService() {
-
     @Inject lateinit var userRepository: UserRepository
+
     @Inject lateinit var firebaseAuth: FirebaseAuth
+
     @Inject lateinit var notificationHelper: NotificationHelper
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -43,36 +44,40 @@ class CarezzeMessagingService : FirebaseMessagingService() {
         val medicationName = data["medicationName"] ?: ""
         val therapyName = data["therapyName"] ?: ""
 
-        val tapIntent = Intent(this, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra(EXTRA_ROUTE_TYPE, type)
-            putExtra(EXTRA_PERSON_ID, personId)
-            putExtra(EXTRA_THERAPY_ID, therapyId)
-        }
-        val pendingIntent = PendingIntent.getActivity(
-            this,
-            abs((personId + therapyId + type).hashCode()),
-            tapIntent,
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
+        val tapIntent =
+            Intent(this, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                putExtra(EXTRA_ROUTE_TYPE, type)
+                putExtra(EXTRA_PERSON_ID, personId)
+                putExtra(EXTRA_THERAPY_ID, therapyId)
+            }
+        val pendingIntent =
+            PendingIntent.getActivity(
+                this,
+                abs((personId + therapyId + type).hashCode()),
+                tapIntent,
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
 
         val notifId = abs((personId + therapyId + type).hashCode())
         when (type) {
-            "medication_reminder" -> notificationHelper.postMedicationReminder(
-                context = this,
-                notificationId = notifId,
-                personName = personName,
-                medicationName = medicationName,
-                therapyName = therapyName,
-                contentIntent = pendingIntent,
-            )
-            "inactivity_alert" -> notificationHelper.postInactivityAlert(
-                context = this,
-                notificationId = notifId,
-                personName = personName,
-                activityType = data["activityType"] ?: "",
-                contentIntent = pendingIntent,
-            )
+            "medication_reminder" ->
+                notificationHelper.postMedicationReminder(
+                    context = this,
+                    notificationId = notifId,
+                    personName = personName,
+                    medicationName = medicationName,
+                    therapyName = therapyName,
+                    contentIntent = pendingIntent,
+                )
+            "inactivity_alert" ->
+                notificationHelper.postInactivityAlert(
+                    context = this,
+                    notificationId = notifId,
+                    personName = personName,
+                    activityType = data["activityType"] ?: "",
+                    contentIntent = pendingIntent,
+                )
             else -> Log.w("FCM", "Unknown notification type: $type")
         }
     }
@@ -81,7 +86,8 @@ class CarezzeMessagingService : FirebaseMessagingService() {
         super.onNewToken(token)
         val uid = firebaseAuth.currentUser?.uid ?: return
         serviceScope.launch {
-            userRepository.updateFcmToken(uid, token)
+            userRepository
+                .updateFcmToken(uid, token)
                 .onFailure { Log.e("FCM", "Token update failed", it) }
                 .onSuccess { Log.d("FCM", "FCM token updated for $uid") }
         }

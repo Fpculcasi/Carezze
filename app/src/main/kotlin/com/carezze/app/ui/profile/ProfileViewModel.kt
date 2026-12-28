@@ -39,15 +39,15 @@ class ProfileViewModel
                         user.isAnonymous -> AuthUiState.Anonymous(user)
                         else -> AuthUiState.Authenticated(user)
                     }
-                }
-                .stateIn(
+                }.stateIn(
                     scope = viewModelScope,
                     started = SharingStarted.WhileSubscribed(5_000),
                     initialValue = AuthUiState.Loading,
                 )
 
         val userState: StateFlow<User?> =
-            authRepository.currentUser?.id
+            authRepository.currentUser
+                ?.id
                 ?.let { observeUser(it) }
                 ?.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
                 ?: MutableStateFlow(null)

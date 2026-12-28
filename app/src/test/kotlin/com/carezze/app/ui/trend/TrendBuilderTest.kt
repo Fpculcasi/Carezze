@@ -165,6 +165,75 @@ class TrendBuilderTest {
     }
 
     @Test
+    fun `every metric offers the Tutto period`() {
+        assertTrue(TrendMetric.entries.all { ChartPeriod.ALL in it.periods })
+    }
+
+    @Test
+    fun `therapy with Tutto counts old doses even without activity logs`() {
+        val doses =
+            listOf(
+                dose(at(400, 8), MedicationStatus.TAKEN),
+                dose(at(1, 8), MedicationStatus.SKIPPED),
+            )
+
+        val content = build(TrendMetric.THERAPY, input(doses = doses), ChartPeriod.ALL)
+
+        assertEquals("50", content.headline)
+        assertEquals("1 di 2 dosi", content.chip)
+    }
+
+    @Test
+    fun `diaper Tutto beyond 90 days groups bars by week and keeps the totals`() {
+        val logs =
+            listOf(
+                ActivityLog.Diaper("a", "p", at(0, 8), "u", DiaperType.WET, null),
+                ActivityLog.Diaper("b", "p", at(1, 9), "u", DiaperType.DIRTY, null),
+                ActivityLog.Diaper("c", "p", at(199, 9), "u", DiaperType.BOTH, null),
+            )
+
+        val content = build(TrendMetric.DIAPER, input(logs), ChartPeriod.ALL)
+
+        val chart = content.chart as TrendChart.Bars
+        // 200 giorni = 28 settimane piene (ancorate a oggi) + 4 giorni iniziali
+        assertEquals(29, chart.slots.size)
+        assertEquals(listOf(1, 1, 0), chart.slots.last().values)
+        assertEquals(listOf(0, 0, 1), chart.slots.first().values)
+        assertEquals(3, chart.slots.sumOf { it.values.sum() })
+        assertEquals("1", content.headline)
+    }
+
+    @Test
+    fun `diaper Tutto within 90 days stays one bar per day`() {
+        val logs =
+            listOf(
+                ActivityLog.Diaper("a", "p", at(0, 8), "u", DiaperType.WET, null),
+                ActivityLog.Diaper("b", "p", at(40, 9), "u", DiaperType.DIRTY, null),
+            )
+
+        val chart = build(TrendMetric.DIAPER, input(logs), ChartPeriod.ALL).chart as TrendChart.Bars
+
+        assertEquals(41, chart.slots.size)
+    }
+
+    @Test
+    fun `sleep Tutto draws at most the last 90 days`() {
+        val logs =
+            listOf(
+                ActivityLog.SleepStart("s1", "p", at(199, 21), "u"),
+                ActivityLog.SleepEnd("e1", "p", at(199, 23), "u"),
+                ActivityLog.SleepStart("s2", "p", at(2, 21), "u"),
+                ActivityLog.SleepEnd("e2", "p", at(1, 7), "u"),
+            )
+
+        val content = build(TrendMetric.SLEEP, input(logs), ChartPeriod.ALL)
+
+        val chart = content.chart as TrendChart.Sleep
+        assertEquals(90, chart.rows.size)
+        assertEquals("7 h 00", content.headline)
+    }
+
+    @Test
     fun `formatting helpers use italian decimals and signs`() {
         assertEquals("+0,6", signed(0.6, 1))
         assertEquals("−0,6", signed(-0.6, 1))

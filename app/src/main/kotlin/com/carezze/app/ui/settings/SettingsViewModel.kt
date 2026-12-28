@@ -26,7 +26,8 @@ class SettingsViewModel
         private val themePreferenceStore: ThemePreferenceStore,
     ) : ViewModel() {
         val settingsState: StateFlow<User?> =
-            authRepository.currentUser?.id
+            authRepository.currentUser
+                ?.id
                 ?.let { observeUser(it) }
                 ?.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
                 ?: kotlinx.coroutines.flow.MutableStateFlow(null)

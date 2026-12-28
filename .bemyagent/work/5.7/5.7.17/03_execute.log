@@ -1,0 +1,2 @@
+2026-12-27 | step 1-4 | TrendModels ALL x5; TrendBuilder startDate(+dosi), barSlots settimanali >90gg, timeline sonno cap 90 → fatto | next: test TrendBuilderTest + compile
+2026-12-27 | verify | TrendBuilderTest 13/13, suite 183/0 fail, ktlint 0 violazioni nei file toccati → PASS_WITH_CAVEATS (vedi 04_verify)
