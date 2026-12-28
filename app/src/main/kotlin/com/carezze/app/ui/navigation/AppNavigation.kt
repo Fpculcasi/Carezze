@@ -404,6 +404,8 @@ fun MainScreen(
                     onNavigateToTrend = { pid ->
                         navController.navigate(Trend(pid))
                     },
+                    onNavigateToLogin = onNavigateToLogin,
+                    onNavigateToRegister = onNavigateToRegister,
                 )
             }
 
@@ -433,6 +435,8 @@ fun MainScreen(
                     onNavigateToInvite = { personName ->
                         navController.navigate(GenerateInvitation(route.personId, personName))
                     },
+                    onNavigateToLogin = onNavigateToLogin,
+                    onNavigateToRegister = onNavigateToRegister,
                 )
             }
 

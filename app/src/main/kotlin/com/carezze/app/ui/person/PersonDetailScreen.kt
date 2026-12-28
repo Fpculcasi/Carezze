@@ -55,6 +55,7 @@ import com.fpculcasi.carezze.domain.model.Therapy
 import com.fpculcasi.carezze.domain.model.TherapyDuration
 import com.fpculcasi.carezze.ui.components.BrandSurface
 import com.fpculcasi.carezze.ui.components.PersonAvatar
+import com.fpculcasi.carezze.ui.invitation.AccountRequiredDialog
 import com.fpculcasi.carezze.ui.theme.BrandShapes
 import com.fpculcasi.carezze.ui.theme.BrandTheme
 import com.fpculcasi.carezze.ui.theme.BrandType
@@ -73,6 +74,8 @@ fun PersonDetailScreen(
     onNavigateToSharePerson: (personId: String, personName: String) -> Unit = { _, _ -> },
     onNavigateToMembers: (personId: String) -> Unit = {},
     onNavigateToTrend: (personId: String) -> Unit = {},
+    onNavigateToLogin: () -> Unit = {},
+    onNavigateToRegister: () -> Unit = {},
     viewModel: PersonViewModel = hiltViewModel(),
     therapyViewModel: TherapyViewModel = hiltViewModel(),
 ) {
@@ -87,6 +90,9 @@ fun PersonDetailScreen(
         therapies = therapies,
         currentColorIndex = currentColorIndex,
         canInvite = person?.isOwner(viewModel.currentUserId) == true,
+        canUseInvitations = viewModel.canUseInvitations,
+        onNavigateToLogin = onNavigateToLogin,
+        onNavigateToRegister = onNavigateToRegister,
         onNavigateBack = onNavigateBack,
         onUpdatePerson = { name, nick ->
             person?.let { viewModel.updatePerson(it.copy(name = name, nickname = nick)) }
@@ -116,7 +122,11 @@ internal fun PersonDetailContent(
     onNavigateToMembers: () -> Unit = {},
     onNavigateToTrend: () -> Unit = {},
     canInvite: Boolean = true,
+    canUseInvitations: Boolean = true,
+    onNavigateToLogin: () -> Unit = {},
+    onNavigateToRegister: () -> Unit = {},
 ) {
+    var showAccountRequired by remember { mutableStateOf(false) }
     var showEditDialog by remember { mutableStateOf(false) }
     var editName by remember { mutableStateOf("") }
     var editNickname by remember { mutableStateOf("") }
@@ -132,7 +142,11 @@ internal fun PersonDetailContent(
                 },
                 actions = {
                     if (canInvite) {
-                        IconButton(onClick = onNavigateToSharePerson) {
+                        IconButton(
+                            onClick = {
+                                if (canUseInvitations) onNavigateToSharePerson() else showAccountRequired = true
+                            },
+                        ) {
                             Icon(Icons.Default.Share, contentDescription = "Condividi")
                         }
                     }
@@ -215,6 +229,20 @@ internal fun PersonDetailContent(
                 }
             }
         }
+    }
+
+    if (showAccountRequired) {
+        AccountRequiredDialog(
+            onRegister = {
+                showAccountRequired = false
+                onNavigateToRegister()
+            },
+            onLogin = {
+                showAccountRequired = false
+                onNavigateToLogin()
+            },
+            onDismiss = { showAccountRequired = false },
+        )
     }
 
     if (showEditDialog) {

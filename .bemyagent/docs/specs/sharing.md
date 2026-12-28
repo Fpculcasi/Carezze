@@ -33,6 +33,15 @@ Limiti noti: serve un account con email (anonimo bloccato con messaggio); inviti
 - [x] AC16: l'OWNER può ancora revocare (update `members`/`memberIds`) ma non può togliersi il ruolo (`ownerKeepsAccess()`) e il riscatto non cambia (`addsOnlySelfAsEditor` + `isValidRedeem` invariati) — lettura rules; **non eseguito su emulator**
 - [ ] AC17: scenari negativi su rules eseguiti (EDITOR che si promuove, EDITOR che aggiunge un uid) — richiede il task emulator
 
+## Evoluzione 6.12 (D-21) — ospite non condivide né accetta inviti
+**Status**: implementato, in attesa di deploy rules + verifica su device
+
+- [x] AC18: `User.canUseInvitations` (email valorizzata) è la fonte unica — `UserTest` (3 test)
+- [x] AC19: da ospite, «Condividi» (Dettaglio Persona) e «+ Nuovo invito» (Membri) mostrano `AccountRequiredDialog` con «Registrati»/«Accedi»; il Profilo ospite mostra `AccountRequiredNotice` — `AccountRequired.kt`, `PersonDetailScreen`, `MembersScreen`, `ProfileScreen`
+- [x] AC20: `GenerateInvitationViewModel` e `RedeemInvitationViewModel` rifiutano l'ospite senza chiamare i use case — `GuestInvitationGuardTest` (2 test)
+- [x] AC21: rules `create` invito richiede `'email' in request.auth.token` — `firestore.rules` (**non eseguito su emulator**)
+- [ ] AC22: verifica su device (ospite vede dialog/avviso; dopo la registrazione condivide) e rule provata con 3 utenti (2 con email + 1 anonimo) — task emulator
+
 ## Firestore Security Rules — Evoluzione per M6
 
 Le rules MVP usano accesso person-level per therapies (vedi D-17). Per supportare therapy-level sharing, le rules dovranno evolvere così:

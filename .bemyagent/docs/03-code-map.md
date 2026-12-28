@@ -26,7 +26,8 @@
 | M6 (sharing) — task 6.9 | 6 (generateCode × 2, validateRevokeArgs × 3, repeated uniqueness × 1) | 0 | data/repository/InvitationRepositoryImpl |
 | M6 (sharing) — task 6.10 | 15 nuovi (alfabeto codice +1, Redeem use case +1, `InvitationLifecycleUseCasesTest` 5, `InvitationUiLogicTest` 8: mapping membri/inviti, formatter, errori redeem) | 0 | use case lifecycle + `ui/invitation` logica pura; suite completa 198 test verdi |
 | M6 (sharing) — task 6.11 | 3 (`PersonTest.isOwner`: owner / editor / non-membro e null) | 0 | `domain/model/Person.isOwner`; suite completa 201 test verdi |
-| **M6 total** | **32** | **0** | invitation use cases + repository helpers + UI logic + ownership |
+| M6 (sharing) — task 6.12 | 5 (`UserTest.canUseInvitations` 3, `GuestInvitationGuardTest` 2: ospite bloccato in Generate e Redeem) | 0 | `domain/model/User`, ViewModel invitation; suite completa 206 test verdi |
+| **M6 total** | **37** | **0** | invitation use cases + repository helpers + UI logic + ownership + guest guard |
 
 | M7 (notifications) — task 7.7 | 8 (computeDueDoses × 8) | 0 | data/worker/MedicationReminderWorker |
 | **M7 total** | **8** | **0** | scheduling window logic |
@@ -52,7 +53,7 @@
 | Dashboard | `ui/dashboard/DashboardScreen.kt` ✅ (stub) | No (locale ok) | Card view (`PersonCard` = `BrandSurface` con `PersonAvatar`, `BrandChip` eventi 7gg, `GlassIconButton` "+") / Feed view toggle (M5, 5.7.6) |
 | Quick Log Sheet | `ui/dashboard/QuickLogSheet.kt` | No | Bottom sheet 1-tap event; selezione tipo con `TypeTile` tonal, titolo kind+Persona, salva pill (5.7.7) |
 | Lista Persone | `ui/person/PersonListScreen.kt` ✅ | No | Tutte le Persone accessibili |
-| Dettaglio Persona | `ui/person/PersonDetailScreen.kt` ✅ (stub) | No | Header `BrandSurface` con avatar + elenco terapie in card tonal (M4/M5, 5.7.6); «Condividi» solo se `Person.isOwner(currentUserId)` (`canInvite`, 6.11/D-20) |
+| Dettaglio Persona | `ui/person/PersonDetailScreen.kt` ✅ (stub) | No | Header `BrandSurface` con avatar + elenco terapie in card tonal (M4/M5, 5.7.6); «Condividi» solo se `Person.isOwner(currentUserId)` (`canInvite`, 6.11/D-20); da ospite «Condividi» apre `AccountRequiredDialog` (6.12/D-21) |
 | Aggiungi/Modifica Persona | `ui/person/EditPersonScreen.kt` ✅ | No | Form Persona |
 | Dettaglio Terapia | `ui/therapy/TherapyDetailScreen.kt` ✅ | No | Farmaci, barra progresso, contatore dosi rimanenti; FAB Modifica → EditTherapyScreen; overflow "Storico dosi" → TherapyLogScreen + "Termina" (dialog soft) + "Elimina" (dialog hard) |
 | Storico Dosi | `ui/therapy/TherapyLogScreen.kt` ✅ | No | Lista cronologica MedicationLog con nome farmaco + badge stato (TAKEN/SKIPPED/PENDING) + badge "Manuale"; FAB aggiunta dose manuale (dropdown farmaco + data + ora) |
@@ -62,6 +63,7 @@
 | Storico Calendario | `ui/history/HistoryCalendarScreen.kt` | No | Vista mensile + dettaglio giorno |
 | Genera Invito | `ui/invitation/GenerateInvitationScreen.kt` ✅ | Sì | QR + codice + countdown scadenza + "Condividi"; **live** (listener su invito): appena accettato mostra nome/email/data + «Vedi membri»; «Annulla invito» (D-19) |
 | Riscatta Invito | `ui/invitation/RedeemInvitationScreen.kt` ✅ | Sì (account con email) | Input 8-char → **anteprima** («X ti invita a P», nome+email visibili) → Accetta/Rifiuta (D-19); QR scanner rinviato |
+| Account richiesto (ospite) | `ui/invitation/AccountRequired.kt` ✅ | — | `AccountRequiredDialog` (Registrati/Accedi/Annulla: Dettaglio Persona e Membri), `AccountRequiredNotice` (Profilo ospite), `ACCOUNT_REQUIRED_MESSAGE`; gating `User.canUseInvitations` (6.12/D-21) |
 | Gestione Membri | `ui/invitation/MembersScreen.kt` ✅ | Sì | Sezione Membri (nome, email, «accettato il…») + «Revoca»; sezione Inviti (in attesa+Annulla / accettato da X (email) / scaduto) + «Nuovo invito»; mapping puro `buildMemberItems`/`buildInviteItems`; `InvitationFormatters.kt` (`formatRemaining`, `formatDateTime`) |
 | Impostazioni | `ui/settings/SettingsScreen.kt` ✅ | No | Lingua, unità temperatura, quiet hours in card tonal (Account/notifiche: M7) |
 

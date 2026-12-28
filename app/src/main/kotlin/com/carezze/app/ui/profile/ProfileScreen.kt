@@ -36,6 +36,7 @@ import com.fpculcasi.carezze.ui.components.BrandChip
 import com.fpculcasi.carezze.ui.components.BrandSurface
 import com.fpculcasi.carezze.ui.components.PersonAvatar
 import com.fpculcasi.carezze.ui.components.PillButton
+import com.fpculcasi.carezze.ui.invitation.AccountRequiredNotice
 import com.fpculcasi.carezze.ui.theme.BrandColors
 import com.fpculcasi.carezze.ui.theme.BrandShapes
 import com.fpculcasi.carezze.ui.theme.BrandTheme
@@ -141,7 +142,9 @@ private fun AnonymousProfileContent(
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Spacer(Modifier.height(32.dp))
+        Spacer(Modifier.height(24.dp))
+        AccountRequiredNotice()
+        Spacer(Modifier.height(24.dp))
         PillButton(text = "Registrati", onClick = onNavigateToRegister)
         Spacer(Modifier.height(12.dp))
         OutlinedButton(modifier = Modifier.fillMaxWidth(), shape = BrandShapes.Pill, onClick = onNavigateToLogin) {

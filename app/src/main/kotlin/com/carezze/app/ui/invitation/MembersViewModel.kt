@@ -47,6 +47,7 @@ data class MembersUiState(
     val invites: List<InviteItem> = emptyList(),
     val currentUserId: String = "",
     val isOwner: Boolean = false,
+    val canUseInvitations: Boolean = true,
     val isRevoking: Boolean = false,
     val error: String? = null,
 )
@@ -132,6 +133,7 @@ class MembersViewModel
                     invites = buildInviteItems(invitations, personId),
                     currentUserId = currentUserId,
                     isOwner = person?.members?.get(currentUserId) == MemberRole.OWNER,
+                    canUseInvitations = currentUser?.canUseInvitations == true,
                 )
             }.catch { emit(MembersUiState(error = it.message)) }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MembersUiState())

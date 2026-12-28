@@ -43,9 +43,12 @@ import com.fpculcasi.carezze.domain.model.MemberRole
 fun MembersScreen(
     onNavigateBack: () -> Unit,
     onNavigateToInvite: (personName: String) -> Unit,
+    onNavigateToLogin: () -> Unit = {},
+    onNavigateToRegister: () -> Unit = {},
     viewModel: MembersViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    var showAccountRequired by remember { mutableStateOf(false) }
     var memberToRevoke by remember { mutableStateOf<String?>(null) }
     var inviteToCancel by remember { mutableStateOf<String?>(null) }
 
@@ -106,12 +109,32 @@ fun MembersScreen(
                     }
                     item {
                         Button(
-                            onClick = { onNavigateToInvite(uiState.personName) },
+                            onClick = {
+                                if (uiState.canUseInvitations) {
+                                    onNavigateToInvite(uiState.personName)
+                                } else {
+                                    showAccountRequired = true
+                                }
+                            },
                             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                         ) { Text("+ Nuovo invito") }
                     }
                 }
             }
+        }
+
+        if (showAccountRequired) {
+            AccountRequiredDialog(
+                onRegister = {
+                    showAccountRequired = false
+                    onNavigateToRegister()
+                },
+                onLogin = {
+                    showAccountRequired = false
+                    onNavigateToLogin()
+                },
+                onDismiss = { showAccountRequired = false },
+            )
         }
 
         memberToRevoke?.let { uid ->

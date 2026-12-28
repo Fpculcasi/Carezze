@@ -132,8 +132,10 @@ service cloud.firestore {
       // Il creatore elenca solo i propri inviti (storico in Membri)
       allow list: if isAuthenticated() && resource.data.createdBy == request.auth.uid;
 
-      // Create: id == codice, monouso, scadenza ≤ 2 giorni, OWNER del target
+      // Create: account con email (un ospite non invita, D-21), id == codice, monouso,
+      // scadenza ≤ 2 giorni, OWNER del target
       allow create: if isAuthenticated() &&
+        'email' in request.auth.token &&
         request.resource.data.createdBy == request.auth.uid &&
         request.resource.data.code == code &&
         request.resource.data.used == false &&

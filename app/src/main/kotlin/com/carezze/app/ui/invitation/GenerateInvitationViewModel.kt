@@ -67,6 +67,10 @@ class GenerateInvitationViewModel
                     _uiState.value = GenerateInvitationUiState.Error("Accesso richiesto per condividere")
                     return
                 }
+            if (!user.canUseInvitations) {
+                _uiState.value = GenerateInvitationUiState.Error(ACCOUNT_REQUIRED_MESSAGE)
+                return
+            }
             observeJob?.cancel()
             _uiState.value = GenerateInvitationUiState.Loading
             viewModelScope.launch {

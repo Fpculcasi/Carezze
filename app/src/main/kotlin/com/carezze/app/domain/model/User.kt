@@ -12,7 +12,10 @@ data class User(
     val therapyAccess: List<String>,
     val isAnonymous: Boolean,
     val isEmailVerified: Boolean = false,
-)
+) {
+    /** Condividere e accettare inviti richiede un'identità verificabile dall'altra parte: un'email (D-21). */
+    val canUseInvitations: Boolean get() = !email.isNullOrBlank()
+}
 
 enum class Language { IT, EN }
 

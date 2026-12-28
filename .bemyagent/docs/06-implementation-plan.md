@@ -285,6 +285,7 @@ card and feed view. History shows 30 days in list or calendar mode.
 | 6.9 | Test: `generateCode` + `validateRevokeArgs` (re-scoped da Cloud Functions a unit test JVM) | done |
 | 6.10 | Fix riscatto (`PERMISSION_DENIED`) + inviti monouso tracciati: nome/email/data accettazione, anteprima+conferma, live, annulla (D-19) — [work/6/6.10](../work/6/6.10/) | done (rules da deployare, verifica su device pendente) |
 | 6.11 | Solo OWNER gestisce accessi: rules `touchesAccess()` su persons/therapies + «Condividi» solo OWNER (D-20) — [work/6/6.11](../work/6/6.11/) | done (rules da deployare, scenari negativi non eseguiti) |
+| 6.12 | Ospite non condivide né accetta inviti: `canUseInvitations`, dialog/avviso Registrati/Accedi, guardie ViewModel, rule su create invito (D-21) — [work/6/6.12](../work/6/6.12/) | done (rules da deployare, UI non vista su device) |
 
 **Git commit message (proposta):**
 ```

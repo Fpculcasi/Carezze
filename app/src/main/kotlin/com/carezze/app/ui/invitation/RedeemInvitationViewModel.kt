@@ -65,11 +65,8 @@ class RedeemInvitationViewModel
                     return
                 }
             val email = user.email
-            if (email.isNullOrBlank()) {
-                _uiState.value =
-                    RedeemInvitationUiState.Error(
-                        "Per accettare un invito serve un account con email: accedi o registrati.",
-                    )
+            if (!user.canUseInvitations || email == null) {
+                _uiState.value = RedeemInvitationUiState.Error(ACCOUNT_REQUIRED_MESSAGE)
                 return
             }
             if (code.length != 8) {

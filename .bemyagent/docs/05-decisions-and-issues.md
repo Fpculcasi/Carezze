@@ -21,6 +21,7 @@
 | D-13 | GitFlow | `main`, `develop`, `feature/*`, `release/*`, `hotfix/*` | inline |
 | D-14 | TDD | Test-Driven Development obbligatorio, coverage ≥ 80% | inline |
 | D-16 | Bottom navigation shell | NavHost annidato: root (auth) + `MainScreen` con NavigationBar 4 tab | inline |
+| D-21 | Ospite (senza email) non condivide né accetta inviti (6.12): `User.canUseInvitations`, dialog/avviso, rule su create invito | Identità verificabile dall'altra parte | inline |
 | D-20 | Accessi (`members`) solo OWNER (6.11): i membri editano i dati, non gli accessi; «Condividi» solo OWNER | Chiude il debito di D-19 (promozione a OWNER) | inline |
 | D-19 | Riscatto invito (6.10): id=codice, rules `getAfter`, anteprima+conferma, annullo, nome+email redeemer | Fix `PERMISSION_DENIED`; creatore vede chi/quando accetta | inline |
 | D-18 | Monetizzazione per Persona (specced) | Free: 3 Persone × storico 30 gg (TTL server-side); codici una tantum, non ricorrenti: "+1 Persona" o "storico illimitato per questa Persona"; fase 1 su Spark, pagamento reale in M12-futuro | [specs/pro-tier.md](specs/pro-tier.md) |
@@ -76,6 +77,11 @@
 - **Problema**: l'`update` su `persons/{id}` e `therapies/{id}` era libero per ogni membro: un EDITOR poteva riscrivere `members` (promuoversi OWNER, aggiungere chiunque, rimuovere l'OWNER). Il bottone «Condividi» era visibile anche agli EDITOR (flusso che finiva in permission denied: `create` invito già richiede OWNER).
 - **Decisione**: rules con `touchesAccess()` (`affectedKeys().hasAny(['members','memberIds','createdBy','redeemedInvitationId'])`): un membro aggiorna solo se NON tocca quei campi; chi li tocca deve essere OWNER della Persona (per le Terapie: OWNER terapia **o** OWNER persona, perché l'EDITOR che crea una terapia ne è OWNER) oppure passare dal ramo riscatto (invariato). UI: `Person.isOwner(userId)`; «Condividi» in `PersonDetailScreen` solo se OWNER (Membri era già gated).
 - **Trade-off**: rules non eseguite in test automatici (nessun emulator nel repo) — verifica manuale/Rules Playground finché non arriva il task emulator. `ownerKeepsAccess()`: l'OWNER può cambiare gli accessi solo se dopo l'update resta OWNER e in `memberIds` (il doc non resta senza OWNER; niente trasferimento di proprietà). Per le Terapie l'OWNER persona può rimuovere anche l'OWNER terapia (EDITOR creatore).
+
+### D-21 — Ospite (anonimo) non può condividere né accettare inviti (6.12)
+- **Problema**: l'ospite (account anonimo, senza email) può creare Persone ed è OWNER → vedeva «Condividi»/«+ Nuovo invito» e poteva generare inviti (le rules non richiedevano email); chi accetta senza email non è riconoscibile dal creatore (D-19). Nessun messaggio spiegava il perché.
+- **Decisione**: fonte unica `User.canUseInvitations` (= email valorizzata). UI: tocco su «Condividi» (Dettaglio Persona) o «+ Nuovo invito» (Membri) da ospite → `AccountRequiredDialog` (spiegazione + «Registrati»/«Accedi»); il Profilo ospite mostra `AccountRequiredNotice`; guardie nei ViewModel (`GenerateInvitationViewModel`, `RedeemInvitationViewModel` → `Error(ACCOUNT_REQUIRED_MESSAGE)` senza chiamare i use case); rules: `create` invito richiede `'email' in request.auth.token` (difesa in profondità; il riscatto già richiede `usedByEmail == token.email`).
+- **Trade-off**: l'ospite continua a creare/usare Persone locali; «Registrati» (collegamento account, dati conservati) è l'unico percorso per sbloccare. Rules non eseguite su emulator: `'email' in request.auth.token` da provare nel Rules Playground (ospite vs account con email) prima del deploy.
 
 ### D-09 — Indici Denormalizzati su users/{userId}
 - **Problema**: Firestore non supporta `JOIN`; per listare "tutte le Persone a cui ho accesso" serve un indice

@@ -40,6 +40,8 @@ class PersonViewModel
 
         val currentUserId: String? get() = userId
 
+        val canUseInvitations: Boolean get() = authRepository.currentUser?.canUseInvitations == true
+
         val persons: StateFlow<List<Person>> =
             userId
                 ?.let { uid ->

@@ -1,0 +1,10 @@
+2026-12-28 | 6.12
+- lettura: `AuthRepository.linkWithEmail` esiste; ProfileScreen ospite senza avviso/Riscatta; Generate genera senza email; rules create invito senza email → next: componenti + guardie
+- `User.canUseInvitations`, `ui/invitation/AccountRequired.kt` (dialog + notice + messaggio) → next: guardie ViewModel
+- `RedeemInvitationViewModel.lookup` e `GenerateInvitationViewModel.generateInvitation`: Error(ACCOUNT_REQUIRED_MESSAGE) prima di qualsiasi use case → next: schermate
+- `PersonViewModel.canUseInvitations` + `PersonDetailScreen` (dialog), `MembersViewModel/Screen` (dialog), `ProfileScreen` (notice), `AppNavigation` (onNavigateToLogin/Register a PersonDetail e Members) → next: rules
+- `firestore.rules`: create invito `'email' in request.auth.token` → next: test
+- `UserTest` (3) + `GuestInvitationGuardTest` (2)
+- `./gradlew ktlintFormat` poi `./gradlew :app:testDebugUnitTest ktlintCheck detekt` → OK; XML: 206 test, 0 failures, 0 errors (UserTest e GuestInvitationGuardTest presenti) → next: docs
+- un primo tentativo di aggiornare i doc con un unico comando shell (sed/heredoc) è stato rifiutato dall'utente; rifatto con Read/Edit file per file
+- docs: 05 (D-21), 03-code-map, specs/sharing (AC18-AC22), 06 plan
