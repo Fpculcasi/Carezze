@@ -20,6 +20,17 @@ service cloud.firestore {
         get(/databases/$(database)/documents/persons/$(personId)/therapies/$(therapyId)).data.memberIds;
     }
 
+    function isPersonOwner(personId) {
+      return get(/databases/$(database)/documents/persons/$(personId)).data
+               .members.get(request.auth.uid, null) == 'OWNER';
+    }
+
+    // Campi di accesso (D-20): li modifica solo l'OWNER (o il ramo riscatto); i membri editano i dati.
+    function touchesAccess() {
+      return request.resource.data.diff(resource.data).affectedKeys()
+               .hasAny(['members', 'memberIds', 'createdBy', 'redeemedInvitationId']);
+    }
+
     // Riscatto invito (D-19): l'invito è identificato dal suo codice (doc id) e il documento target
     // (persona/terapia) porta `redeemedInvitationId`. L'update del target è ammesso a un NON membro
     // solo se, nella stessa transaction, l'invito passa a used=true con usedBy == uid.
@@ -57,8 +68,10 @@ service cloud.firestore {
       allow create: if isAuthenticated() &&
                        request.auth.uid == request.resource.data.createdBy &&
                        request.resource.data.members[request.auth.uid] == 'OWNER';
+      // Membri: solo dati (nome, nickname…). Accessi (members/memberIds): solo OWNER o riscatto (D-20).
       allow update: if isAuthenticated() && (
-                       request.auth.uid in resource.data.memberIds ||
+                       (request.auth.uid in resource.data.memberIds && !touchesAccess()) ||
+                       resource.data.members.get(request.auth.uid, null) == 'OWNER' ||
                        (addsOnlySelfAsEditor() && isValidRedeem('PERSON', personId, null))
                     );
       allow delete: if isAuthenticated() &&
@@ -75,9 +88,12 @@ service cloud.firestore {
                        isPersonMember(personId) ||
                        request.auth.uid in resource.data.memberIds
                     );
+        // Membri: solo dati. Accessi: OWNER terapia, OWNER persona o riscatto (D-20).
         allow update: if isAuthenticated() && (
-                         isPersonMember(personId) ||
-                         request.auth.uid in resource.data.memberIds ||
+                         ((isPersonMember(personId) ||
+                           request.auth.uid in resource.data.memberIds) && !touchesAccess()) ||
+                         resource.data.members.get(request.auth.uid, null) == 'OWNER' ||
+                         isPersonOwner(personId) ||
                          (addsOnlySelfAsEditor() && isValidRedeem('THERAPY', therapyId, personId))
                       );
         allow delete: if isAuthenticated() &&

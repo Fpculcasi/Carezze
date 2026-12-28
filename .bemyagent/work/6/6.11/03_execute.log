@@ -1,0 +1,6 @@
+2026-12-28 | 6.11
+- grep memberIds/members writers → solo `InvitationRepositoryImpl` (riscatto, revoca), create persona/terapia; `updatePerson`/`updateTherapy` toccano solo name/nickname/updatedAt/dati terapia → next: scrivere rules
+- edit `firestore.rules`: `isPersonOwner`, `touchesAccess`, update persons/therapies riformulati → next: Kotlin
+- edit `Person.isOwner`, `PersonViewModel.currentUserId`, `PersonDetailScreen.canInvite` (default true per preview) → next: test
+- nuovo `domain/model/PersonTest.kt` (3 test)
+- `./gradlew :app:testDebugUnitTest ktlintCheck detekt` → OK; XML risultati: 201 test, 0 failures, 0 errors → next: docs (D-20, code-map, spec, piano)

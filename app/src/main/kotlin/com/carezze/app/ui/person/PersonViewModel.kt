@@ -38,6 +38,8 @@ class PersonViewModel
     ) : ViewModel() {
         private val userId: String? get() = authRepository.currentUser?.id
 
+        val currentUserId: String? get() = userId
+
         val persons: StateFlow<List<Person>> =
             userId
                 ?.let { uid ->

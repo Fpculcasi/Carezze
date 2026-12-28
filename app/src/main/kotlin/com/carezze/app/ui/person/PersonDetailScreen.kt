@@ -86,6 +86,7 @@ fun PersonDetailScreen(
         personId = personId,
         therapies = therapies,
         currentColorIndex = currentColorIndex,
+        canInvite = person?.isOwner(viewModel.currentUserId) == true,
         onNavigateBack = onNavigateBack,
         onUpdatePerson = { name, nick ->
             person?.let { viewModel.updatePerson(it.copy(name = name, nickname = nick)) }
@@ -114,6 +115,7 @@ internal fun PersonDetailContent(
     onNavigateToSharePerson: () -> Unit = {},
     onNavigateToMembers: () -> Unit = {},
     onNavigateToTrend: () -> Unit = {},
+    canInvite: Boolean = true,
 ) {
     var showEditDialog by remember { mutableStateOf(false) }
     var editName by remember { mutableStateOf("") }
@@ -129,8 +131,10 @@ internal fun PersonDetailContent(
                     }
                 },
                 actions = {
-                    IconButton(onClick = onNavigateToSharePerson) {
-                        Icon(Icons.Default.Share, contentDescription = "Condividi")
+                    if (canInvite) {
+                        IconButton(onClick = onNavigateToSharePerson) {
+                            Icon(Icons.Default.Share, contentDescription = "Condividi")
+                        }
                     }
                     IconButton(onClick = onNavigateToMembers) {
                         Icon(Icons.Default.Person, contentDescription = "Membri")

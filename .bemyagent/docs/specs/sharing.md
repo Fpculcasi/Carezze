@@ -25,6 +25,14 @@ Sistema che permette a un Utente (OWNER) di condividere una Persona o una Terapi
 
 Limiti noti: serve un account con email (anonimo bloccato con messaggio); inviti pre-6.10 non riscattabili; solo Persona (la UI non genera inviti Terapia, le rules li supportano).
 
+## Evoluzione 6.11 (D-20) — solo OWNER gestisce gli accessi
+**Status**: implementato, in attesa di deploy rules + verifica
+
+- [x] AC14: un EDITOR non può modificare `members`/`memberIds`/`createdBy`/`redeemedInvitationId` di Persona né Terapia (`touchesAccess()` in `firestore.rules`); può ancora modificare i dati (nome, nickname, terapia)
+- [x] AC15: solo l'OWNER invita: rules `create` invito già richiedono OWNER del target; UI «Condividi» in `PersonDetailScreen` solo per OWNER — `Person.isOwner`, `PersonTest` (3 test)
+- [x] AC16: l'OWNER può ancora revocare (update `members`/`memberIds`) e il riscatto non cambia (`addsOnlySelfAsEditor` + `isValidRedeem` invariati) — lettura rules; **non eseguito su emulator**
+- [ ] AC17: scenari negativi su rules eseguiti (EDITOR che si promuove, EDITOR che aggiunge un uid) — richiede il task emulator
+
 ## Firestore Security Rules — Evoluzione per M6
 
 Le rules MVP usano accesso person-level per therapies (vedi D-17). Per supportare therapy-level sharing, le rules dovranno evolvere così:

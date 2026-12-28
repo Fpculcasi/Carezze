@@ -25,7 +25,8 @@
 | M6 (sharing) — task 6.1 | 8 (Generate × 2, Redeem × 2, RevokeAccess × 2, ObserveInvitations × 2) | 0 | domain/usecase/invitation |
 | M6 (sharing) — task 6.9 | 6 (generateCode × 2, validateRevokeArgs × 3, repeated uniqueness × 1) | 0 | data/repository/InvitationRepositoryImpl |
 | M6 (sharing) — task 6.10 | 15 nuovi (alfabeto codice +1, Redeem use case +1, `InvitationLifecycleUseCasesTest` 5, `InvitationUiLogicTest` 8: mapping membri/inviti, formatter, errori redeem) | 0 | use case lifecycle + `ui/invitation` logica pura; suite completa 198 test verdi |
-| **M6 total** | **29** | **0** | invitation use cases + repository helpers + UI logic |
+| M6 (sharing) — task 6.11 | 3 (`PersonTest.isOwner`: owner / editor / non-membro e null) | 0 | `domain/model/Person.isOwner`; suite completa 201 test verdi |
+| **M6 total** | **32** | **0** | invitation use cases + repository helpers + UI logic + ownership |
 
 | M7 (notifications) — task 7.7 | 8 (computeDueDoses × 8) | 0 | data/worker/MedicationReminderWorker |
 | **M7 total** | **8** | **0** | scheduling window logic |
@@ -51,7 +52,7 @@
 | Dashboard | `ui/dashboard/DashboardScreen.kt` ✅ (stub) | No (locale ok) | Card view (`PersonCard` = `BrandSurface` con `PersonAvatar`, `BrandChip` eventi 7gg, `GlassIconButton` "+") / Feed view toggle (M5, 5.7.6) |
 | Quick Log Sheet | `ui/dashboard/QuickLogSheet.kt` | No | Bottom sheet 1-tap event; selezione tipo con `TypeTile` tonal, titolo kind+Persona, salva pill (5.7.7) |
 | Lista Persone | `ui/person/PersonListScreen.kt` ✅ | No | Tutte le Persone accessibili |
-| Dettaglio Persona | `ui/person/PersonDetailScreen.kt` ✅ (stub) | No | Header `BrandSurface` con avatar + elenco terapie in card tonal (M4/M5, 5.7.6) |
+| Dettaglio Persona | `ui/person/PersonDetailScreen.kt` ✅ (stub) | No | Header `BrandSurface` con avatar + elenco terapie in card tonal (M4/M5, 5.7.6); «Condividi» solo se `Person.isOwner(currentUserId)` (`canInvite`, 6.11/D-20) |
 | Aggiungi/Modifica Persona | `ui/person/EditPersonScreen.kt` ✅ | No | Form Persona |
 | Dettaglio Terapia | `ui/therapy/TherapyDetailScreen.kt` ✅ | No | Farmaci, barra progresso, contatore dosi rimanenti; FAB Modifica → EditTherapyScreen; overflow "Storico dosi" → TherapyLogScreen + "Termina" (dialog soft) + "Elimina" (dialog hard) |
 | Storico Dosi | `ui/therapy/TherapyLogScreen.kt` ✅ | No | Lista cronologica MedicationLog con nome farmaco + badge stato (TAKEN/SKIPPED/PENDING) + badge "Manuale"; FAB aggiunta dose manuale (dropdown farmaco + data + ora) |
